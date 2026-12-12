@@ -54,28 +54,6 @@ flowchart LR
     R <--> T[Realtime]
 ```
 
-## 🚀 Getting Started
-
-**Requirements:** Node.js 20.19+ or 22.12+, and a Supabase project.
-
-```bash
-git clone https://github.com/Anant4500/Frame-Work.git
-cd Frame-Work
-npm install
-```
-
-Create a `.env` file in the project root:
-
-```env
-VITE_SUPABASE_URL=your-project-url
-VITE_SUPABASE_ANON_KEY=your-anon-key
-```
-
-Then start the app:
-
-```bash
-npm run dev
-```
 
 > **Note:** `supabase/migrations` contains incremental changes, not the full base schema. A fresh Supabase project also needs the base tables, functions and storage buckets.
 
