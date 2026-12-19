@@ -1468,11 +1468,12 @@ function EditProfileModal({ isOpen, onClose, user, onSaveSuccess, openerRef }) {
         updatePayload.resume_url = uploadedResumePath
       }
 
+      // `phone` is writable but not readable through this table, so it must not be returned here
       const { data: updatedProfileRow, error: profileUpdateErr } = await supabase
         .from('profiles')
         .update(updatePayload)
         .eq('id', user.id)
-        .select()
+        .select('name, location, bio, profile_photo_url, experience_level, availability, resume_url')
         .single()
 
       if (profileUpdateErr) {
@@ -1578,7 +1579,7 @@ function EditProfileModal({ isOpen, onClose, user, onSaveSuccess, openerRef }) {
       // 8. Construct authoritative user state for ProfilePage and Header sync
       const updatedUser = {
         name: updatedProfileRow?.name || trimmedName,
-        phone: updatedProfileRow?.phone || trimmedPhone || '',
+        phone: trimmedPhone,
         location: updatedProfileRow?.location || trimmedLocation,
         bio: updatedProfileRow?.bio ?? trimmedBio,
         avatar: updatedProfileRow?.profile_photo_url || user.avatar || user.profile_photo_url,
