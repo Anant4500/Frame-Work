@@ -127,10 +127,10 @@ export function AuthProvider({ children }) {
 
     const hydrationPromise = (async () => {
       try {
-        // 1. Query profile row using .maybeSingle()
+        // 1. Load the caller's own profile row. The RPC is the only way to read `phone`:
+        // clients have no SELECT privilege on that column of public.profiles.
         const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
+          .rpc('get_my_profile')
           .eq('id', sessionUser.id)
           .maybeSingle()
 
