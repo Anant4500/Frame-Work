@@ -513,18 +513,6 @@ function CreateProjectPage() {
 
     if (!validateStep(1) || !validateStep(2)) return
 
-    // 0. Verify active authenticated user session
-    const { data: { session } } = await supabase.auth.getSession()
-    const activeUserId = session?.user?.id || user?.id
-
-    if (!activeUserId) {
-      setToast({
-        type: 'error',
-        text: 'Authentication required. No active user session found. Please sign in again.'
-      })
-      return
-    }
-
     publishingRef.current = true
     setLoading(true)
 
@@ -534,6 +522,18 @@ function CreateProjectPage() {
     let createdProjectId = null
 
     try {
+      // 0. Verify active authenticated user session
+      const { data: { session } } = await supabase.auth.getSession()
+      const activeUserId = session?.user?.id || user?.id
+
+      if (!activeUserId) {
+        setToast({
+          type: 'error',
+          text: 'Authentication required. No active user session found. Please sign in again.'
+        })
+        return
+      }
+
       let posterUrl = null
       let scriptPath = null
 

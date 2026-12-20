@@ -51,6 +51,11 @@ const handlePosterError = (e) => {
 
 function PublicProfilePage() {
   const { id } = useParams()
+  return <PublicProfileContent key={id} />
+}
+
+function PublicProfileContent() {
+  const { id } = useParams()
   const navigate = useNavigate()
   const { user: authUser } = useAuth()
 

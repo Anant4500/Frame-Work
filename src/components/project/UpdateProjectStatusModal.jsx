@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { CANONICAL_PROJECT_STATUSES, STATUS_COLORS, formatProjectStatus } from './projectRoleUtils'
 
@@ -11,6 +11,7 @@ export default function UpdateProjectStatusModal({
   const currentRawStatus = (project?.rawStatus || 'OPEN').toUpperCase()
   const [selectedStatus, setSelectedStatus] = useState(currentRawStatus)
   const [isSaving, setIsSaving] = useState(false)
+  const savingRef = useRef(false)
   const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
@@ -32,11 +33,13 @@ export default function UpdateProjectStatusModal({
 
   const handleUpdate = async (e) => {
     e.preventDefault()
+    if (savingRef.current) return
     if (!hasStatusChanged) {
       onClose()
       return
     }
 
+    savingRef.current = true
     try {
       setIsSaving(true)
       setErrorMsg('')
@@ -74,6 +77,7 @@ export default function UpdateProjectStatusModal({
       console.error('Error updating project status:', err)
       setErrorMsg(err.message || 'Failed to update project status. Please try again.')
     } finally {
+      savingRef.current = false
       setIsSaving(false)
     }
   }

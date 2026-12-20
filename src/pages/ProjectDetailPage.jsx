@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -35,6 +35,7 @@ function ProjectDetailContent() {
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [applyRole, setApplyRole] = useState('')
   const [applyMessage, setApplyMessage] = useState('')
+  const applyingRef = useRef(false)
   const [isSubmittingApplication, setIsSubmittingApplication] = useState(false)
   const [processingApplicantId, setProcessingApplicantId] = useState(null)
 
@@ -388,6 +389,7 @@ function ProjectDetailContent() {
   }
 
   const handleApplySubmit = async () => {
+    if (applyingRef.current) return
     if (!applyMessage.trim()) {
       setToast({ type: 'error', text: 'Please write a short message' })
       return
@@ -405,43 +407,43 @@ function ProjectDetailContent() {
       return
     }
 
-    const { data: { session } } = await supabase.auth.getSession()
-    const activeUserId = session?.user?.id || user?.id
-
-    if (!activeUserId) {
-      navigate('/login', {
-        state: {
-          from: `${location.pathname}${location.search}${location.hash}`
-        }
-      })
-      return
-    }
-
-    if (isCreatorOwner || activeUserId === project.creator_id || activeUserId === project.creator?.id) {
-      setToast({ type: 'error', text: 'Creators cannot apply to their own projects.' })
-      setApplyModalOpen(false)
-      return
-    }
-
-    const roleObj = Array.isArray(project?.rawRoles)
-      ? project.rawRoles.find((r) => r.role === applyRole)
-      : null
-    const projectRoleId = roleObj?.id || null
-
-    if (!projectRoleId) {
-      setToast({ type: 'error', text: 'Role information could not be found. Please try again.' })
-      return
-    }
-
-    const { isFilled: localFilled, isAvailable: localAvailable } = getRoleOccupancy(roleObj, project?.applicants || [])
-    if (localAvailable && localFilled) {
-      setToast({ type: 'error', text: 'This role has already been filled.' })
-      setApplyModalOpen(false)
-      return
-    }
-
+    applyingRef.current = true
     try {
       setIsSubmittingApplication(true)
+      const { data: { session } } = await supabase.auth.getSession()
+      const activeUserId = session?.user?.id || user?.id
+
+      if (!activeUserId) {
+        navigate('/login', {
+          state: {
+            from: `${location.pathname}${location.search}${location.hash}`
+          }
+        })
+        return
+      }
+
+      if (isCreatorOwner || activeUserId === project.creator_id || activeUserId === project.creator?.id) {
+        setToast({ type: 'error', text: 'Creators cannot apply to their own projects.' })
+        setApplyModalOpen(false)
+        return
+      }
+
+      const roleObj = Array.isArray(project?.rawRoles)
+        ? project.rawRoles.find((r) => r.role === applyRole)
+        : null
+      const projectRoleId = roleObj?.id || null
+
+      if (!projectRoleId) {
+        setToast({ type: 'error', text: 'Role information could not be found. Please try again.' })
+        return
+      }
+
+      const { isFilled: localFilled, isAvailable: localAvailable } = getRoleOccupancy(roleObj, project?.applicants || [])
+      if (localAvailable && localFilled) {
+        setToast({ type: 'error', text: 'This role has already been filled.' })
+        setApplyModalOpen(false)
+        return
+      }
 
       // Verify live role capacity from authorized project_roles record
       const { data: liveRole, error: roleError } = await supabase
@@ -542,6 +544,7 @@ function ProjectDetailContent() {
       console.error('Error submitting application:', err)
       setToast({ type: 'error', text: err.message || 'Failed to submit application. Please try again.' })
     } finally {
+      applyingRef.current = false
       setIsSubmittingApplication(false)
     }
   }
