@@ -128,6 +128,12 @@ function LoginPage() {
             <p className="text-white/60 text-sm">Sign in to continue your filmmaking journey</p>
           </div>
 
+          {location.state?.notice && !error && (
+            <div role="status" className="mb-6 px-4 py-3 bg-green-500/10 border border-green-500/20 rounded-xl text-green-400 text-sm text-center">
+              {location.state.notice}
+            </div>
+          )}
+
           {/* Error */}
           {error && (
             <div

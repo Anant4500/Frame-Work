@@ -95,12 +95,38 @@ async function processPendingSkills(sessionUser) {
   }
 }
 
+// A reset link signs the user in before they choose a new password. Remember that across
+// reloads, so the link can't be used as a normal login.
+const RECOVERY_KEY = 'framework-password-recovery'
+
+function readRecoveryFlag() {
+  try {
+    return localStorage.getItem(RECOVERY_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function writeRecoveryFlag(active) {
+  try {
+    if (active) localStorage.setItem(RECOVERY_KEY, '1')
+    else localStorage.removeItem(RECOVERY_KEY)
+  } catch {
+    // Storage unavailable: the in-memory state still applies to this page
+  }
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [user, setUser] = useState(null)
   const [authStatus, setAuthStatus] = useState('loading')
   const [authError, setAuthError] = useState(null)
-  const [passwordRecovery, setPasswordRecovery] = useState(false)
+  const [passwordRecovery, setPasswordRecovery] = useState(readRecoveryFlag)
+
+  const updatePasswordRecovery = useCallback((active) => {
+    writeRecoveryFlag(active)
+    setPasswordRecovery(active)
+  }, [])
 
   // Backward-compatible loading flag: true only while initial session check or retry is resolving
   const loading = authStatus === 'loading'
@@ -247,6 +273,7 @@ export function AuthProvider({ children }) {
             setSession(initialSession)
             await hydrateSession(initialSession.user, initialSession)
           } else {
+            updatePasswordRecovery(false)
             setSession(null)
             setUser(null)
             setAuthStatus('unauthenticated')
@@ -269,7 +296,7 @@ export function AuthProvider({ children }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, currentSession) => {
         if (event === 'PASSWORD_RECOVERY') {
-          setPasswordRecovery(true)
+          updatePasswordRecovery(true)
         }
         if ((event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') && currentSession?.user) {
           setSession(currentSession)
@@ -278,7 +305,7 @@ export function AuthProvider({ children }) {
         } else if (event === 'SIGNED_OUT') {
           hydrationGenerationRef.current++
           activeHydrationRef.current = null
-          setPasswordRecovery(false)
+          updatePasswordRecovery(false)
           setSession(null)
           setUser(null)
           setAuthStatus('unauthenticated')
@@ -296,7 +323,7 @@ export function AuthProvider({ children }) {
     return () => {
       subscription.unsubscribe()
     }
-  }, [hydrateSession])
+  }, [hydrateSession, updatePasswordRecovery])
 
   // ── Login ──
   const login = useCallback(async (email, password) => {
@@ -309,6 +336,8 @@ export function AuthProvider({ children }) {
       throw error
     }
 
+    updatePasswordRecovery(false)
+
     // Await central hydration so LoginPage navigates only after profile classification completes
     if (data?.session?.user) {
       setSession(data.session)
@@ -316,7 +345,7 @@ export function AuthProvider({ children }) {
     }
 
     return data
-  }, [hydrateSession])
+  }, [hydrateSession, updatePasswordRecovery])
 
   // ── Register ──
   const register = useCallback(async (email, password, profileData, selectedSkills) => {
