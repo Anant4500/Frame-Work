@@ -381,6 +381,12 @@ export function AuthProvider({ children }) {
       throw new Error('Registration failed: no user returned')
     }
 
+    // For an email that already has an account, Supabase reports success but creates nothing and
+    // sends no email. The only sign is a user without any identities.
+    if (authUser.identities?.length === 0) {
+      throw new Error('User already registered')
+    }
+
     const needsEmailConfirmation = !authData.session
     if (needsEmailConfirmation) {
       return { needsEmailConfirmation: true, email }

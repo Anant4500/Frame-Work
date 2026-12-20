@@ -18,7 +18,7 @@ function getRegisterErrorMessage(err) {
     return 'Too many registration attempts. Please wait a little and try again.'
   }
   if (msg.includes('user already registered') || msg.includes('already been registered')) {
-    return 'An account with this email already exists. Please login instead.'
+    return 'This email is already registered. Please log in, or use "Forgot password?" on the login page.'
   }
   if (msg.includes('password should be at least') || msg.includes('weak password')) {
     return 'Password is too weak. Please use at least 6 characters.'
