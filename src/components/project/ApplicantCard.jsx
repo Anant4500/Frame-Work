@@ -46,6 +46,11 @@ export default function ApplicantCard({
         Rejected
       </span>
     ),
+    withdrawn: (
+      <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-white/5 text-white/50 border border-white/10 rounded-full">
+        Withdrawn
+      </span>
+    ),
   }
 
   const profileUrl = applicant.applicant_id ? `/profile/${applicant.applicant_id}` : null

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getRoleOccupancy } from './projectRoleUtils'
 import ProjectDetailsCard from './ProjectDetailsCard'
 import { formatBudgetRange } from '../../utils/projectDetailsFormatters'
+import WithdrawApplicationButton from './WithdrawApplicationButton'
 
 function RoleIcon({ role }) {
   const r = (role || '').toLowerCase()
@@ -102,6 +103,7 @@ export default function CollaboratorProjectView({
   user,
   signedScriptUrl,
   onApplyRole,
+  onWithdrawFinished,
   applicationsError = false,
   onRetryApplications,
   onEnsureScriptUrl,
@@ -176,9 +178,12 @@ export default function CollaboratorProjectView({
   // Current user's application status on this project
   const myApplication = useMemo(() => {
     if (!user || !applicants || applicants.length === 0) return null
-    return applicants.find((a) =>
+    const mine = applicants.filter((a) =>
       user.id && (a.applicant_id === user.id || a.applicant?.id === user.id)
     )
+    // With several applications, the active one decides what the viewer can do
+    const withStatus = (status) => mine.find((a) => (a.status || '').toLowerCase() === status)
+    return withStatus('accepted') || withStatus('pending') || mine[0]
   }, [user, applicants])
 
   const myAppStatus = myApplication ? String(myApplication.status || '').toUpperCase() : null
@@ -692,7 +697,7 @@ export default function CollaboratorProjectView({
                       </div>
 
                       {/* Right: Badge + Action Button */}
-                      <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t border-white/[0.04] sm:border-0 shrink-0">
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t border-white/[0.04] sm:border-0 shrink-0">
                         {userApplication ? (
                           appStatus === 'accepted' ? (
                             <>
@@ -720,6 +725,10 @@ export default function CollaboratorProjectView({
                                 Not Selected
                               </button>
                             </>
+                          ) : appStatus === 'withdrawn' ? (
+                            <span className="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-white/[0.05] text-white/40 border border-white/10">
+                              WITHDRAWN
+                            </span>
                           ) : (
                             <>
                               <span className="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-purple/10 text-purple-light border border-purple/30">
@@ -732,6 +741,13 @@ export default function CollaboratorProjectView({
                               >
                                 Pending
                               </button>
+                              {onWithdrawFinished && (
+                                <WithdrawApplicationButton
+                                  applicationId={userApplication.id}
+                                  roleName={role}
+                                  onFinished={onWithdrawFinished}
+                                />
+                              )}
                             </>
                           )
                         ) : applicationsError || !isAvailable ? (

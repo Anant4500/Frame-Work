@@ -72,6 +72,11 @@ export default function CreatorProjectView({
     [applicants]
   )
 
+  const withdrawnApplicants = useMemo(
+    () => applicants.filter((a) => (a.status || '').toLowerCase() === 'withdrawn'),
+    [applicants]
+  )
+
   // Role capacity summary across entire project
   const { totalRequired, totalFilled } = useMemo(() => {
     const rawRoles = Array.isArray(project?.rawRoles) ? project.rawRoles : []
@@ -757,6 +762,7 @@ export default function CreatorProjectView({
                       { id: 'pending', label: 'Pending', count: pendingApplicants.length },
                       { id: 'accepted', label: 'Accepted', count: teamMembers.length },
                       { id: 'rejected', label: 'Rejected', count: rejectedApplicants.length },
+                      { id: 'withdrawn', label: 'Withdrawn', count: withdrawnApplicants.length },
                       { id: 'all', label: 'All', count: applicants.length },
                     ].map((tab) => (
                       <button
