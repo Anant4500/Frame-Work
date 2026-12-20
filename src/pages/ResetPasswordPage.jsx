@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthCard from '../components/AuthCard'
+import PasswordInput from '../components/PasswordInput'
 import { useAuth } from '../context/useAuth'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { supabase } from '../lib/supabaseClient'
 import { getPasswordResetErrorMessage, validateNewPassword } from '../utils/passwordReset'
 
-const INPUT_CLASS = 'w-full px-4 py-3.5 bg-[#1A1A1A] border border-white/10 rounded-xl text-sm text-white placeholder:text-white/40 outline-none transition-all duration-300 focus:border-purple/60 disabled:opacity-60'
+const INPUT_CLASS = 'w-full pl-4 py-3.5 bg-[#1A1A1A] border border-white/10 rounded-xl text-sm text-white placeholder:text-white/40 outline-none transition-all duration-300 focus:border-purple/60 disabled:opacity-60'
 const BUTTON_CLASS = 'block w-full py-3.5 bg-purple text-white text-center font-semibold rounded-xl transition-all duration-300 hover:bg-purple-dark disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6239BF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]'
 
 /**
@@ -72,9 +73,9 @@ export default function ResetPasswordPage() {
         )}
         <div>
           <label htmlFor="new-password" className="block text-sm font-medium text-white/60 mb-2">New password</label>
-          <input
+          <PasswordInput
             id="new-password"
-            type="password"
+            label="new password"
             required
             autoComplete="new-password"
             value={password}
@@ -86,9 +87,9 @@ export default function ResetPasswordPage() {
         </div>
         <div>
           <label htmlFor="confirm-password" className="block text-sm font-medium text-white/60 mb-2">Confirm new password</label>
-          <input
+          <PasswordInput
             id="confirm-password"
-            type="password"
+            label="confirmed password"
             required
             autoComplete="new-password"
             value={confirmation}
