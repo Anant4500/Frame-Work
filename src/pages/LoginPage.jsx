@@ -159,7 +159,15 @@ function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="login-password" className="block text-sm font-medium text-white/60 mb-2">Password</label>
+              <div className="flex items-center justify-between mb-2">
+                <label htmlFor="login-password" className="block text-sm font-medium text-white/60">Password</label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs text-purple hover:text-purple-light transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6239BF]"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative">
                 <input
                   id="login-password"

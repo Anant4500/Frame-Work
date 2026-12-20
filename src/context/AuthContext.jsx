@@ -100,6 +100,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [authStatus, setAuthStatus] = useState('loading')
   const [authError, setAuthError] = useState(null)
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
 
   // Backward-compatible loading flag: true only while initial session check or retry is resolving
   const loading = authStatus === 'loading'
@@ -267,13 +268,17 @@ export function AuthProvider({ children }) {
     // (survives React StrictMode double-mount in development)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, currentSession) => {
-        if (event === 'SIGNED_IN' && currentSession?.user) {
+        if (event === 'PASSWORD_RECOVERY') {
+          setPasswordRecovery(true)
+        }
+        if ((event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') && currentSession?.user) {
           setSession(currentSession)
           // Asynchronously trigger central hydration (deduplicated with login() if in-flight)
           hydrateSession(currentSession.user, currentSession)
         } else if (event === 'SIGNED_OUT') {
           hydrationGenerationRef.current++
           activeHydrationRef.current = null
+          setPasswordRecovery(false)
           setSession(null)
           setUser(null)
           setAuthStatus('unauthenticated')
@@ -366,11 +371,14 @@ export function AuthProvider({ children }) {
     const { error } = await supabase.auth.signOut()
     if (error) {
       console.error('Logout error:', error)
+      setAuthError(error)
+      return false
     }
     setSession(null)
     setUser(null)
     setAuthStatus('unauthenticated')
     setAuthError(null)
+    return true
   }, [])
 
   // ── Retry profile hydration against active session ──
@@ -403,6 +411,7 @@ export function AuthProvider({ children }) {
         user,
         authStatus,
         authError,
+        passwordRecovery,
         loading,
         login,
         logout,

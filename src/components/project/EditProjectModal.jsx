@@ -358,6 +358,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onSaveSucce
   const [rolesToDelete, setRolesToDelete] = useState([])
   const [isRolePickerOpen, setIsRolePickerOpen] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const savingRef = useRef(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [newScriptFile, setNewScriptFile] = useState(null)
   const [scriptError, setScriptError] = useState('')
@@ -568,6 +569,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onSaveSucce
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (savingRef.current) return
     if (!title.trim()) {
       setErrorMsg('Project title is required.')
       return
@@ -643,6 +645,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onSaveSucce
     let uploadedPosterPath = null
     let uploadedPosterPublicUrl = null
     let uploadedScriptPath = null
+    savingRef.current = true
     try {
       setIsSaving(true)
       setErrorMsg('')
@@ -891,6 +894,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onSaveSucce
       console.error('Error updating project:', err)
       setErrorMsg(err.message || 'Failed to update project.')
     } finally {
+      savingRef.current = false
       setIsSaving(false)
     }
   }

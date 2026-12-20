@@ -12,6 +12,11 @@ import {
 } from '../utils/notifications'
 
 function Header() {
+  const { user } = useAuth()
+  return <HeaderContent key={user?.id || 'anonymous'} />
+}
+
+function HeaderContent() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -20,6 +25,7 @@ function Header() {
   const [unreadCount, setUnreadCount] = useState(0)
   const [notifError, setNotifError] = useState(false)
   const [markingAllRead, setMarkingAllRead] = useState(false)
+  const [logoutError, setLogoutError] = useState(null)
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
@@ -191,10 +197,19 @@ function Header() {
   }, [])
 
   const isHome = location.pathname === '/'
-  const isAuth = location.pathname === '/login' || location.pathname === '/register'
+  const isAuth = ['/login', '/register', '/forgot-password', '/reset-password'].includes(location.pathname)
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    setLogoutError(null)
+    try {
+      if (await logout() === false) {
+        setLogoutError('Unable to sign out. Check your connection and try again.')
+        return
+      }
+    } catch {
+      setLogoutError('Unable to sign out. Check your connection and try again.')
+      return
+    }
     setProfileOpen(false)
     navigate('/')
   }
@@ -208,6 +223,7 @@ function Header() {
           : 'bg-transparent py-5'
       }`}
     >
+      {logoutError && <p role="alert" className="bg-black px-4 py-2 text-center text-sm text-red-400">{logoutError}</p>}
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">

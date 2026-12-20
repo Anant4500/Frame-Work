@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { useAuth } from './context/useAuth'
 import { usePageTitle } from './hooks/usePageTitle'
@@ -10,6 +10,8 @@ import ExploreProjects from './pages/ExploreProjects'
 import MarketplacePage from './pages/MarketplacePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import ProjectDetailPage from './pages/ProjectDetailPage'
 import TeamChatPage from './pages/TeamChatPage'
 import CreateProjectPage from './pages/CreateProjectPage'
@@ -126,9 +128,18 @@ function AuthProfileMissingState({ onRetry, onSignOut }) {
 
 function AppContent() {
   const location = useLocation()
-  const isAuth = location.pathname === '/login' || location.pathname === '/register'
+  const isAuth = ['/login', '/register', '/forgot-password', '/reset-password'].includes(location.pathname)
   const isChat = location.pathname.includes('/team-chat')
-  const { loading, authStatus, retryProfile, logout } = useAuth()
+  const navigate = useNavigate()
+  const { loading, authStatus, passwordRecovery, retryProfile, logout } = useAuth()
+
+  // Reset links can land on the site's default page, so take the user to the form.
+  // Only once: `navigate` changes on every page change, which would keep pulling them back.
+  const recoveryHandledRef = useRef(false)
+  useEffect(() => {
+    if (passwordRecovery && !recoveryHandledRef.current) navigate('/reset-password', { replace: true })
+    recoveryHandledRef.current = passwordRecovery
+  }, [passwordRecovery, navigate])
 
   // Set safe title for global auth interception states (loading/error)
   usePageTitle(
@@ -248,6 +259,8 @@ function AppContent() {
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
