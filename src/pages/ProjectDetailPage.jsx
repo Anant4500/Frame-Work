@@ -549,6 +549,13 @@ function ProjectDetailContent() {
     }
   }
 
+  const handleWithdrawFinished = async ({ ok, message }) => {
+    setToast({ type: ok ? 'success' : 'error', text: message })
+    // Also refresh after a refusal: the creator may have just accepted or rejected it
+    await fetchApplications(project.id)
+    await ensureScriptSignedUrl(true)
+  }
+
   const handleAccept = async (applicantId) => {
     const appObj = (project?.applicants || []).find((a) => a.id === applicantId)
     if (!appObj) return
@@ -739,6 +746,7 @@ function ProjectDetailContent() {
           />
         ) : (
           <CollaboratorProjectView
+            onWithdrawFinished={handleWithdrawFinished}
             project={project}
             user={user}
             signedScriptUrl={signedScriptUrl}

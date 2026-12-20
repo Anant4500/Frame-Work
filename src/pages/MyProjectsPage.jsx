@@ -19,6 +19,7 @@ const APP_STATUS = {
   Pending: 'border-purple/40 text-purple-light bg-purple/15 shadow-[0_0_8px_rgba(98,57,191,0.15)]',
   Accepted: 'border-emerald-500/40 text-emerald-400 bg-emerald-500/15',
   Rejected: 'border-white/10 text-white/30 bg-white/5',
+  Withdrawn: 'border-white/10 text-white/50 bg-white/5',
 }
 
 function MyProjectsPage() {
@@ -122,7 +123,7 @@ function MyProjectsPage() {
 
       const mappedIncoming = (incomingData || []).map((a) => {
         const rawStatus = a.status || 'PENDING'
-        const status = rawStatus.toUpperCase() === 'ACCEPTED' ? 'Accepted' : rawStatus.toUpperCase() === 'REJECTED' ? 'Rejected' : 'Pending'
+        const status = rawStatus.toUpperCase() === 'ACCEPTED' ? 'Accepted' : rawStatus.toUpperCase() === 'REJECTED' ? 'Rejected' : rawStatus.toUpperCase() === 'WITHDRAWN' ? 'Withdrawn' : 'Pending'
         return {
           id: a.id,
           projectId: a.project?.id || a.project_id,
@@ -388,6 +389,7 @@ function MyProjectsPage() {
       pending: myApplicationsList.filter((a) => a.status === 'Pending').length,
       accepted: myApplicationsList.filter((a) => a.status === 'Accepted').length,
       rejected: myApplicationsList.filter((a) => a.status === 'Rejected').length,
+      withdrawn: myApplicationsList.filter((a) => a.status === 'Withdrawn').length,
     }
   }, [myApplicationsList])
 
@@ -396,6 +398,7 @@ function MyProjectsPage() {
     if (collaboratorAppFilter === 'pending') return myApplicationsList.filter((a) => a.status === 'Pending')
     if (collaboratorAppFilter === 'accepted') return myApplicationsList.filter((a) => a.status === 'Accepted')
     if (collaboratorAppFilter === 'rejected') return myApplicationsList.filter((a) => a.status === 'Rejected')
+    if (collaboratorAppFilter === 'withdrawn') return myApplicationsList.filter((a) => a.status === 'Withdrawn')
     return myApplicationsList
   }, [myApplicationsList, collaboratorAppFilter])
 
@@ -499,6 +502,18 @@ function MyProjectsPage() {
     } catch (err) {
       console.error('Error rejecting application:', err)
       setToast({ type: 'error', text: err.message || 'Failed to reject application' })
+    }
+  }
+
+  const handleWithdrawFinished = (appId, { ok, message }) => {
+    setToast({ type: ok ? 'success' : 'error', text: message })
+    if (ok) {
+      setMyApplicationsList((prev) =>
+        prev.map((a) => a.id === appId ? { ...a, status: 'Withdrawn', rawStatus: 'WITHDRAWN' } : a)
+      )
+    } else {
+      // The creator may have just accepted or rejected it, so show where it stands now
+      fetchCollaboratorData()
     }
   }
 
@@ -739,6 +754,7 @@ function MyProjectsPage() {
               applications={filteredCollaboratorApplications}
               filter={collaboratorAppFilter}
               onFilterChange={setCollaboratorAppFilter}
+              onWithdrawFinished={handleWithdrawFinished}
               filterCounts={collaboratorFilterCounts}
               loading={loadingJoined}
               error={collaboratorError}
@@ -907,6 +923,7 @@ function CollaboratorApplicationsTab({
   applications = [],
   filter = 'all',
   onFilterChange,
+  onWithdrawFinished,
   filterCounts,
   loading = false,
   error = null,
@@ -952,6 +969,7 @@ function CollaboratorApplicationsTab({
     { key: 'pending', label: 'Pending', count: filterCounts.pending },
     { key: 'accepted', label: 'Accepted', count: filterCounts.accepted },
     { key: 'rejected', label: 'Rejected', count: filterCounts.rejected },
+    { key: 'withdrawn', label: 'Withdrawn', count: filterCounts.withdrawn },
   ]
 
   return (
@@ -985,7 +1003,7 @@ function CollaboratorApplicationsTab({
       {applications.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
           {applications.map((app) => (
-            <CollaboratorApplicationCard key={app.id} application={app} />
+            <CollaboratorApplicationCard key={app.id} application={app} onWithdrawFinished={onWithdrawFinished} />
           ))}
         </div>
       ) : (
@@ -1002,6 +1020,8 @@ function CollaboratorApplicationsTab({
               ? 'No pending applications.'
               : filter === 'accepted'
               ? 'No accepted applications yet.'
+              : filter === 'withdrawn'
+              ? 'No withdrawn applications.'
               : 'No rejected applications.'}
           </h3>
           <p className="text-white/50 text-xs mb-6 max-w-sm mx-auto">
@@ -1011,6 +1031,8 @@ function CollaboratorApplicationsTab({
               ? 'You have no applications awaiting creator decision at this time.'
               : filter === 'accepted'
               ? 'When a filmmaker accepts your application, it will appear here.'
+              : filter === 'withdrawn'
+              ? 'Applications you take back will appear here.'
               : 'None of your submitted applications have been declined.'}
           </p>
           {filter === 'all' && (

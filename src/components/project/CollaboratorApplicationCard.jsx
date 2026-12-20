@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import WithdrawApplicationButton from './WithdrawApplicationButton'
 
-export default function CollaboratorApplicationCard({ application }) {
+export default function CollaboratorApplicationCard({ application, onWithdrawFinished }) {
   const [isMessageExpanded, setIsMessageExpanded] = useState(false)
 
   const isAccepted = application.status === 'Accepted'
@@ -166,6 +167,17 @@ export default function CollaboratorApplicationCard({ application }) {
               </p>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ── Withdraw (pending applications only) ── */}
+      {application.status === 'Pending' && onWithdrawFinished && (
+        <div className="mt-2.5 pt-2.5 border-t border-white/[0.05]">
+          <WithdrawApplicationButton
+            applicationId={application.id}
+            roleName={application.roleApplied}
+            onFinished={(result) => onWithdrawFinished(application.id, result)}
+          />
         </div>
       )}
     </div>
