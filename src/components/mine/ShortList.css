@@ -1,0 +1,55 @@
+/* A list that shows what fits on its screen (ShortList.jsx). The page sets --screen, the height of the window. */
+
+/* Only as tall as the screen allows; the rows that do not fit keep their place but are not there */
+.mine-list {
+  flex: 1 1 0px;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+.mine-list[data-open] {
+  flex: none;
+}
+
+.mine-list > [data-over] {
+  visibility: hidden;
+}
+
+/* ShortList.jsx moves it up to the last row that fits */
+.mine-more {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  min-height: 26px;
+  margin-top: calc(var(--screen) * .025);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Phones and very low windows: a number of rows, set with --rows, and no fixed height */
+@media (max-width: 640px), (max-height: 480px) {
+  .mine-list {
+    flex: none;
+    overflow: visible;
+  }
+
+  .mine-list > [data-over] {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .mine-more {
+    margin-top: 12px;
+  }
+
+  .mine-more:empty {
+    display: none;
+  }
+
+  .mine-more :is(a, button) {
+    padding: 8px 0;
+  }
+}

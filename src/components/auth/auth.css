@@ -1,0 +1,735 @@
+/*
+ * Login, Register, Forgot password and Reset password. Every one of them is one screen. Sizes are given in --u, which is
+ * about a hundredth of the window's width, or less when the window is low. The picture and its shade are in
+ * site/SiteStill.css, the list of skills in skills/skills.css.
+ */
+
+.auth-page {
+  --screen: 100vh;
+  --u: min(1vw, calc(var(--screen) * .018), 22.7px);
+}
+
+@supports (height: 100svh) {
+  .auth-page {
+    --screen: 100svh;
+  }
+}
+
+.auth-page :is(main, h2):focus {
+  outline: none;
+}
+
+.auth-page h2 {
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+
+/* ---------- a field ---------- */
+
+.auth-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  margin-top: calc(var(--u) * 1.53);
+  font-size: max(16px, calc(var(--u) * 1.18));
+  line-height: 1.45;
+}
+
+.auth-field label {
+  margin-bottom: calc(var(--u) * .49);
+  font-weight: 500;
+}
+
+.auth-field em {
+  color: #FFB3A1;
+  font-style: normal;
+}
+
+/* After the box for the keyboard, above it for the eye */
+.auth-across {
+  grid-area: 1 / 2;
+}
+
+.auth-box {
+  display: flex;
+  grid-area: 2 / 1 / auto / span 2;
+  box-sizing: border-box;
+  height: max(44px, calc(var(--u) * 3.89));
+  border: 1px solid #A3ABA9;
+  border-radius: 4px;
+  background: rgba(7, 8, 8, .55);
+}
+
+.auth-box[data-wrong] {
+  border-color: #FFB3A1;
+}
+
+.auth-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 0 max(14px, calc(var(--u) * 1.25));
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: #F0F1EF;
+  caret-color: #E5AE63;
+  color-scheme: dark;
+  font-size: max(17px, calc(var(--u) * 1.32));
+  text-overflow: ellipsis;
+}
+
+.auth-box input:last-child {
+  padding-right: max(14px, calc(var(--u) * 1.25));
+}
+
+/* The box itself says where the keyboard is */
+.auth-page .auth-box input:focus-visible {
+  outline: none;
+}
+
+.auth-box:has(input:focus-visible) {
+  outline: 2px solid #E5AE63;
+  outline-offset: -1px;
+}
+
+.auth-box button {
+  flex: none;
+  padding: 0 max(14px, calc(var(--u) * 1.25)) 0 8px;
+  font-size: max(16px, calc(var(--u) * 1.11));
+}
+
+.auth-page :is(.auth-box input, .join-bio)::placeholder {
+  color: #A9B2B0;
+  opacity: 1;
+}
+
+.auth-page :is(.auth-box input, .join-bio):focus::placeholder {
+  opacity: 0;
+}
+
+/* What the browser fills in by itself would be on light blue */
+.auth-box input:autofill {
+  box-shadow: inset 0 0 0 100px #1B2120;
+  -webkit-text-fill-color: #F0F1EF;
+}
+
+/* ---------- a few words on a coloured strip ---------- */
+
+.auth-strip {
+  flex: none;
+  margin-top: calc(var(--u) * 1.67);
+  padding: max(10px, calc(var(--u) * 1.04)) max(14px, calc(var(--u) * 1.25));
+  border-radius: 4px;
+  background: #4A1D15;
+  color: #FFE1D9;
+  font-size: max(16px, calc(var(--u) * 1.18));
+  line-height: 1.45;
+}
+
+.auth-strip[data-good] {
+  background: #1D4542;
+  color: #E4F3F0;
+}
+
+.auth-strip[data-old] {
+  visibility: hidden;
+}
+
+.auth-strip :is(a, button) {
+  color: #FFFFFF;
+  text-decoration-color: #E9A08F;
+}
+
+.auth-page .auth-strip:focus {
+  outline: none;
+}
+
+/* ---------- a picture with a small form ---------- */
+
+.site-still.auth-still {
+  padding-bottom: calc(var(--screen) * .03);
+}
+
+.auth-form {
+  position: relative;
+  width: min(100%, max(440px, calc(var(--u) * 30.56)));
+}
+
+.site-still.auth-still h1 {
+  text-wrap: wrap;
+}
+
+.site-still.auth-still h1 + p {
+  max-width: none;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.site-still .auth-form .site-button {
+  width: 100%;
+  min-height: max(46px, calc(var(--u) * 4.03));
+  margin-top: calc(var(--u) * 1.94);
+  font-size: max(17px, calc(var(--u) * 1.32));
+}
+
+.auth-page .site-button[aria-disabled] {
+  cursor: progress;
+  opacity: .7;
+}
+
+.auth-after {
+  margin-top: calc(var(--u) * 1.53);
+  color: #D9DDDB;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+/* Taller for a finger than they look */
+.auth-page :is(.auth-after, .auth-across, .join-head, .join-login) :is(a, button) {
+  margin: -11px 0;
+  padding: 11px 0;
+}
+
+/* ---------- Register: which side are you on ---------- */
+
+.join-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  min-height: var(--screen);
+}
+
+.join-side {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  padding: var(--header-height) calc(var(--u) * 4.17) calc(var(--u) * 4.44) var(--side);
+  overflow: clip;
+}
+
+.join-side + .join-side {
+  padding-right: var(--side);
+  padding-left: calc(var(--u) * 4.44);
+}
+
+.join-side img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.join-side[data-role='collaborator'] img {
+  object-position: 68% 50%;
+}
+
+.join-side picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 8, 8, .62), rgba(7, 8, 8, .05) 22%, rgba(7, 8, 8, .1) 42%, rgba(7, 8, 8, .93) 82%);
+}
+
+.join-side > div {
+  position: relative;
+}
+
+.join-side h2 {
+  font-size: calc(var(--u) * 4.03);
+  letter-spacing: -.05em;
+  line-height: 1;
+}
+
+.join-side p {
+  margin-top: calc(var(--u) * .83);
+  color: #D9DDDB;
+  font-size: max(17px, calc(var(--u) * 1.39));
+  letter-spacing: -.012em;
+  line-height: 1.45;
+}
+
+.join-side .site-button {
+  min-height: max(48px, calc(var(--u) * 4.03));
+  margin-top: calc(var(--u) * 1.67);
+  padding: 0 calc(var(--u) * 1.94);
+  font-size: max(17px, calc(var(--u) * 1.32));
+}
+
+/* ---------- Register: the form ---------- */
+
+.join {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: var(--screen);
+}
+
+.join-person,
+.join-work {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(var(--header-height) + var(--u) * 1.39) var(--side) calc(var(--u) * 2.08);
+}
+
+.join-person {
+  background: linear-gradient(rgba(7, 8, 8, .8), rgba(7, 8, 8, .8)), url('/images/stills/station-wide.webp') 35% 50% / cover;
+}
+
+.join-person[data-role='collaborator'] {
+  background-image: linear-gradient(rgba(7, 8, 8, .8), rgba(7, 8, 8, .8)), url('/images/stills/moon-wide.webp');
+}
+
+.join-head,
+.join-label {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.join-head h1 {
+  font-size: max(28px, calc(var(--u) * 3.19));
+  font-weight: 600;
+  letter-spacing: -.05em;
+  line-height: 1.05;
+}
+
+.join-person .auth-strip {
+  margin-top: calc(var(--u) * .97);
+  padding: max(8px, calc(var(--u) * .83)) max(12px, calc(var(--u) * 1.11));
+  font-size: max(16px, calc(var(--u) * 1.11));
+  line-height: 1.35;
+}
+
+.join-person .auth-field {
+  margin-top: calc(var(--u) * 1.04);
+}
+
+.join-person .auth-box {
+  height: max(42px, calc(var(--u) * 3.61));
+}
+
+.join-work {
+  background: #17302F;
+}
+
+.join-label {
+  margin-bottom: calc(var(--u) * 1.25);
+  color: #D9E3E1;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.join-label h2 {
+  color: #F0F1EF;
+  font-size: max(26px, calc(var(--u) * 2.5));
+}
+
+/* The list is as high as all skills together, or as what is left of the screen. It keeps that height while somebody
+   searches, so that nothing below it moves. */
+.join-work :is(.skill-list--all, .skill-none) {
+  --row: max(44px, calc(var(--u) * 3.96));
+  flex: 0 1 calc(var(--half) * var(--row) + 10px);
+  grid-auto-rows: minmax(var(--row), auto);
+  min-height: 92px;
+}
+
+.join-work .skill-none {
+  display: block;
+  margin-top: 4px;
+}
+
+.join-work .skill-list li {
+  border-color: #35605B;
+  font-size: max(17px, calc(var(--u) * 1.39));
+}
+
+.join-work .skill-list li > [aria-disabled] {
+  color: #92ABA7;
+}
+
+.join-work .skill-look :is(input, select) {
+  border-color: #A3ABA9;
+  background: transparent;
+}
+
+.join-work .skill-look option {
+  background: #1B2120;
+}
+
+.join-work .skill-look input::placeholder {
+  color: #C4D3D0;
+}
+
+.join-sentence {
+  position: relative;
+  flex: none;
+  margin-top: calc(var(--u) * 1.8);
+  color: #C4D3D0;
+  font-size: max(20px, calc(var(--u) * 2.08));
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.45;
+}
+
+.join-sentence :is(.blank-word, .blank-word[data-open]) {
+  border-bottom-width: 2px;
+}
+
+.join-sentence .blank-word--hint {
+  color: #92ABA7;
+}
+
+.join-label--about {
+  margin: calc(var(--u) * 1.8) 0 calc(var(--u) * .69);
+}
+
+.join-label--about h2 {
+  font-size: max(21px, calc(var(--u) * 1.8));
+}
+
+.join-bio {
+  flex: 0 1 calc(var(--u) * 7.22);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 58px;
+  padding: max(9px, calc(var(--u) * .9)) max(12px, calc(var(--u) * 1.25));
+  border: 1px solid #A3ABA9;
+  border-radius: 4px;
+  background: none;
+  color: #F0F1EF;
+  caret-color: #E5AE63;
+  font-size: max(17px, calc(var(--u) * 1.25));
+  line-height: 1.45;
+  resize: none;
+  scrollbar-color: #6E7F7C transparent;
+  scrollbar-width: thin;
+}
+
+.auth-page .join-bio:focus-visible {
+  outline-offset: -1px;
+}
+
+.auth-page .join-bio::placeholder {
+  color: #A9BBB8;
+}
+
+.join-work .auth-strip {
+  margin-top: calc(var(--u) * 1.25);
+}
+
+.join-work .site-button {
+  flex: none;
+  min-height: max(46px, calc(var(--u) * 4.03));
+  margin-top: calc(var(--u) * 1.67);
+  font-size: max(17px, calc(var(--u) * 1.32));
+}
+
+.join-note {
+  flex: none;
+  margin-top: calc(var(--u) * 1.11);
+  color: #D9E3E1;
+  font-size: max(16px, calc(var(--u) * 1.11));
+  line-height: 1.45;
+}
+
+/* Elsewhere it stands in the header */
+.join-login {
+  display: none;
+}
+
+/* ---------- low windows ---------- */
+
+@media (min-width: 641px) and (max-height: 760px) and (min-aspect-ratio: 1/1) {
+  .site-still.auth-still h1 {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 641px) and (max-height: 640px) {
+  .auth-form .auth-field {
+    margin-top: calc(var(--u) * 1.2);
+  }
+
+  .auth-form .auth-strip {
+    margin-top: calc(var(--u) * 1.3);
+    line-height: 1.35;
+  }
+
+  .join-work .auth-strip {
+    margin-top: calc(var(--u) * .8);
+    line-height: 1.35;
+  }
+
+  .join-label {
+    margin-bottom: calc(var(--u) * .8);
+  }
+
+  .join-label--about {
+    margin-top: calc(var(--u) * 1.2);
+  }
+
+  .join-note {
+    margin-top: calc(var(--u) * .7);
+  }
+
+  .site-still.auth-still h1 + p {
+    margin-top: 10px;
+  }
+
+  /* phone number and city beside each other, to make room for the strip */
+  .auth-strip ~ .join-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+/* ---------- windows taller than wide ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+  /* the part with the moon */
+  .join-person[data-role='collaborator'] {
+    background-position: 62% 50%;
+  }
+
+  .join-choice {
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .join-side,
+  .join-side + .join-side {
+    padding: var(--header-height) var(--side) calc(var(--u) * 3.6);
+  }
+
+  .join-side[data-role='collaborator'] img {
+    object-position: 62% 50%;
+  }
+
+  .join-side picture::after {
+    background: linear-gradient(180deg, rgba(7, 8, 8, .5), rgba(7, 8, 8, .05) 22%, rgba(7, 8, 8, .25) 42%, rgba(7, 8, 8, .95) 78%);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (min-width: 641px) {
+  .auth-page {
+    --u: min(1.5vw, calc(var(--screen) * .0115), 22.7px);
+  }
+
+  .auth-form {
+    width: min(100%, max(520px, calc(var(--u) * 38)));
+  }
+}
+
+/* one column of skills where two would break the longer names */
+@media (max-width: 1000px) and (min-width: 641px) {
+  .join-person .auth-box input {
+    padding-left: 12px;
+  }
+
+  .join-work .skill-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .join-sentence .blank-options {
+    padding: 8px;
+    font-size: 17px;
+    letter-spacing: -.02em;
+  }
+
+  .join-sentence .blank-options ul {
+    grid-template-columns: repeat(2, auto);
+  }
+
+  .join-work :is(.skill-list--all, .skill-none) {
+    flex-basis: calc(var(--half) * var(--row) * 2 + 10px);
+  }
+}
+
+/* ---------- phones: the form is as long as it needs to be ---------- */
+
+@media (max-width: 640px) {
+  .auth-page {
+    --u: 10px;
+  }
+
+  .auth-form {
+    width: 100%;
+  }
+
+  .site-still.auth-still h1 {
+    font-size: min(48px, 12.3vw);
+  }
+
+  .auth-field {
+    margin-top: 17px;
+    font-size: 17px;
+  }
+
+  .auth-field label {
+    margin-bottom: 7px;
+  }
+
+  .auth-box,
+  .join-person .auth-box {
+    height: 54px;
+  }
+
+  .auth-box input {
+    font-size: 18px;
+  }
+
+  .auth-strip {
+    margin-top: 20px;
+    font-size: 17px;
+  }
+
+  .site-still .auth-form .site-button,
+  .join-work .site-button {
+    min-height: 56px;
+    margin-top: 22px;
+    font-size: 19px;
+  }
+
+  .auth-after {
+    margin-top: 18px;
+    font-size: 17px;
+  }
+
+  .join-side h2 {
+    font-size: min(38px, 10.5vw);
+  }
+
+  .join-side,
+  .join-side + .join-side {
+    padding-bottom: 26px;
+  }
+
+  .join-side p {
+    margin-top: 7px;
+  }
+
+  .join-side .site-button {
+    min-height: 50px;
+    margin-top: 15px;
+    padding: 0 24px;
+  }
+
+  .join {
+    display: block;
+    height: auto;
+  }
+
+  .join-person {
+    padding: calc(var(--header-height) + 20px) var(--side) 40px;
+  }
+
+  .join-head h1 {
+    font-size: min(34px, 8.7vw);
+  }
+
+  .join-person .auth-strip {
+    margin-top: 16px;
+    padding: 12px 16px;
+  }
+
+  .join-person .auth-field {
+    margin-top: 15px;
+  }
+
+  .join-work {
+    padding: 40px var(--side) 36px;
+  }
+
+  .join-label {
+    margin-bottom: 16px;
+    font-size: 17px;
+  }
+
+  .join-label h2 {
+    font-size: 30px;
+  }
+
+  .join-work :is(.skill-list--all, .skill-none) {
+    --row: 51px;
+    min-height: 0;
+    max-height: 372px;
+  }
+
+  .join-sentence {
+    margin-top: 26px;
+    font-size: 25px;
+  }
+
+  .join-label--about {
+    margin: 26px 0 10px;
+  }
+
+  .join-label--about h2 {
+    font-size: 26px;
+  }
+
+  .join-bio {
+    flex: none;
+    height: 120px;
+    padding: 12px 14px;
+    font-size: 18px;
+  }
+
+  .join-note {
+    margin-top: 16px;
+  }
+
+  .join-login {
+    display: block;
+    margin-top: 20px;
+    color: #D9E3E1;
+  }
+}
+
+/* "Password is missing" and "Forgot password?" on one line */
+@media (max-width: 359px) {
+  .auth-field {
+    column-gap: 6px;
+    font-size: 16px;
+    letter-spacing: -.025em;
+  }
+}
+
+/* ---------- phones held sideways, and very low windows: may be longer than the screen ---------- */
+
+@media (min-width: 641px) and (max-height: 560px) {
+  .auth-page {
+    --u: 9px;
+  }
+
+  .site-still.auth-still {
+    padding-bottom: 20px;
+  }
+
+  .join {
+    height: auto;
+    min-height: var(--screen);
+  }
+
+  .join-person,
+  .join-work {
+    justify-content: flex-start;
+  }
+
+  .join-work :is(.skill-list--all, .skill-none) {
+    flex: none;
+    height: 200px;
+  }
+
+  .join-bio {
+    flex: none;
+    height: 80px;
+  }
+}

@@ -1,0 +1,258 @@
+/* A picture over the whole screen with a few words (SiteStill.jsx) */
+
+.site-still {
+  --screen: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--screen);
+  padding: var(--header-height) var(--side) calc(var(--screen) * .05);
+  overflow: clip;
+  scroll-snap-align: start;
+}
+
+@supports (height: 100svh) {
+  .site-still {
+    --screen: 100svh;
+  }
+}
+
+.site-still img {
+  position: absolute;
+  top: -7.5%;
+  left: 0;
+  width: 114%;
+  max-width: none;
+  height: 115%;
+  object-fit: cover;
+}
+
+.site-still picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(7, 8, 8, .93) 26%, rgba(7, 8, 8, .72) 40%, rgba(7, 8, 8, 0) 66%),
+    linear-gradient(180deg, rgba(7, 8, 8, .6), rgba(7, 8, 8, 0) 18%);
+}
+
+.site-still-words {
+  position: relative;
+  width: min(100%, max(520px, 37vw));
+}
+
+.site-still h1 {
+  font-size: min(4.6vw, calc(var(--screen) * .0825), 104px);
+  font-weight: 600;
+  letter-spacing: -.05em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.site-still h1 + p {
+  max-width: max(440px, 31vw);
+  margin: 18px 0 28px;
+  color: #D9DDDB;
+  font-size: max(18px, min(1.4vw, calc(var(--screen) * .025), 30px));
+  letter-spacing: -.012em;
+  line-height: 1.45;
+}
+
+.site-still-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.site-still .site-button {
+  min-height: 58px;
+  padding: 0 28px;
+  font-size: 19px;
+}
+
+/* Two of them are equally wide */
+.site-still .site-button:not(:only-child) {
+  flex: 0 1 215px;
+  padding: 0 14px;
+  font-size: 18px;
+}
+
+.site-still .site-button--line {
+  border-color: #A3ABA9;
+  background: rgba(7, 8, 8, .4);
+}
+
+.site-still .site-button--line:hover {
+  border-color: #F0F1EF;
+  background: rgba(7, 8, 8, .6);
+}
+
+.site-still-note {
+  margin-top: 22px;
+  color: #D9DDDB;
+}
+
+/* Taller for a finger than it looks */
+.site-still-note button {
+  margin: -9px 0;
+  padding: 9px 0;
+}
+
+/* In a small window the words reach further across the picture */
+@media (max-width: 1050px) {
+  .site-still picture::after {
+    background:
+      linear-gradient(90deg, rgba(7, 8, 8, .93) 30%, rgba(7, 8, 8, .8) 66%, rgba(7, 8, 8, .35)),
+      linear-gradient(180deg, rgba(7, 8, 8, .6), rgba(7, 8, 8, 0) 18%);
+  }
+}
+
+/* ---------- tall windows and phones: the words at the bottom ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+  .site-still {
+    align-items: flex-end;
+    padding-bottom: calc(var(--screen) * .045);
+  }
+
+  .site-still img {
+    top: 0;
+    width: 100%;
+    height: 68%;
+  }
+
+  .site-still picture::after {
+    background: linear-gradient(180deg, rgba(7, 8, 8, .5), rgba(7, 8, 8, .05) 16%, rgba(7, 8, 8, .25) 30%, #070808 62%);
+  }
+
+  .site-still-words {
+    width: min(100%, 560px);
+  }
+
+  .site-still h1 {
+    font-size: clamp(40px, 8.4vw, 80px);
+  }
+
+  .site-still h1 + p {
+    margin: 12px 0 22px;
+    font-size: clamp(18px, 2.4vw, 24px);
+  }
+}
+
+@media (max-width: 640px) {
+  .site-still .site-button {
+    width: 100%;
+  }
+
+  .site-still .site-button:not(:only-child) {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .site-still-note {
+    margin-top: 18px;
+  }
+}
+
+/* two long names do not fit beside each other on the narrowest phones */
+@media (max-width: 359px) {
+  .site-still .site-button:not(:only-child) {
+    padding: 0 6px;
+    font-size: 16px;
+  }
+}
+
+/* ---------- phones held sideways, and very low windows ---------- */
+
+@media (min-width: 641px) and (max-height: 480px) {
+  .site-still h1 {
+    font-size: 36px;
+  }
+
+  .site-still h1 + p {
+    margin: 10px 0 16px;
+  }
+
+  .site-still .site-button {
+    min-height: 48px;
+  }
+
+  .site-still-note {
+    margin-top: 12px;
+  }
+}
+
+/* ---------- a large title along the bottom, with the buttons beside it ---------- */
+
+.site-still--large {
+  align-items: flex-end;
+}
+
+.site-still--large img {
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-position: 50% 40%;
+}
+
+.site-still--large picture::after {
+  background: linear-gradient(180deg, rgba(7, 8, 8, .9), rgba(7, 8, 8, .76) 9%, rgba(7, 8, 8, 0) 28%, rgba(7, 8, 8, .05) 45%, rgba(7, 8, 8, .94) 84%);
+}
+
+.site-still--large .site-still-words {
+  width: 100%;
+}
+
+.site-still--large h1 {
+  font-size: min(6.4vw, calc(var(--screen) * .115), 145px);
+}
+
+@media not all and (max-aspect-ratio: 1/1) {
+  .site-still--large {
+    padding-bottom: calc(var(--screen) * .08);
+  }
+
+  .site-still--large .site-still-words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px 40px;
+  }
+
+  /* What the title needs to stay on one line. Without that much room the buttons go below. */
+  .site-still--large .site-still-words > :first-child {
+    flex: 1 1 48%;
+  }
+
+  .site-still--large h1 + p {
+    margin-bottom: 0;
+  }
+
+  .site-still--large .site-button:not(:only-child) {
+    flex: none;
+    padding: 0 clamp(18px, 1.95vw, 28px);
+    font-size: clamp(17px, 1.32vw, 19px);
+  }
+}
+
+/* Small phones held sideways: with the buttons below them the words stand on the bright half of the picture */
+@media (max-width: 740px) {
+  .site-still--large picture::after {
+    background: linear-gradient(180deg, rgba(7, 8, 8, .8), rgba(7, 8, 8, .55) 40%, rgba(7, 8, 8, .94) 84%);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .site-still--large img {
+    object-position: 62% 50%;
+  }
+
+  .site-still--large picture::after {
+    background: linear-gradient(180deg, rgba(7, 8, 8, .5), rgba(7, 8, 8, 0) 16%, rgba(7, 8, 8, .1) 42%, #070808 80%);
+  }
+
+  .site-still--large h1 {
+    font-size: min(13.3vw, 110px);
+  }
+}

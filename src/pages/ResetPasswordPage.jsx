@@ -1,116 +1,107 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import AuthCard from '../components/AuthCard'
-import PasswordInput from '../components/PasswordInput'
+import { AuthStill } from '../components/auth/AuthStill'
+import { checkNewPassword, resetAnswer } from '../components/auth/authRules'
+import { PasswordField } from '../components/auth/Field'
+import { Strip } from '../components/auth/Strip'
+import { useFieldNotes } from '../components/auth/useFieldNotes'
+import SiteHeader from '../components/site/SiteHeader'
 import { useAuth } from '../context/useAuth'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { supabase } from '../lib/supabaseClient'
-import { getPasswordResetErrorMessage, validateNewPassword } from '../utils/passwordReset'
-
-const INPUT_CLASS = 'w-full pl-4 py-3.5 bg-[#1A1A1A] border border-white/10 rounded-xl text-sm text-white placeholder:text-white/40 outline-none transition-all duration-300 focus:border-purple/60 disabled:opacity-60'
-const BUTTON_CLASS = 'block w-full py-3.5 bg-purple text-white text-center font-semibold rounded-xl transition-all duration-300 hover:bg-purple-dark disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6239BF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]'
+import '../components/auth/auth.css'
 
 /**
- * Reached from the emailed link. Supabase signs the user in so the password can be changed, but the
- * app shows only this form until they finish or cancel. Both end the session.
+ * Reached from the emailed link. Supabase signs the visitor in so that the password can be changed, but the site shows
+ * only this form until they finish or cancel. Both end the session.
  */
-export default function ResetPasswordPage() {
+function ResetPasswordPage() {
   usePageTitle('Reset Password | FrameWork')
-  const { user, passwordRecovery, logout } = useAuth()
-  const navigate = useNavigate()
-  const [password, setPassword] = useState('')
-  const [confirmation, setConfirmation] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const submittingRef = useRef(false)
+  const { user, passwordRecovery } = useAuth()
+  const canReset = user && passwordRecovery
 
-  // Ends the session on every device, so an old login can't outlive the old password
+  return (
+    <div className="site auth-page">
+      {/* Without links: no other page opens before this is finished */}
+      {canReset ? <header className="site-header"><span className="site-logo">FrameWork</span></header> : <SiteHeader section="/login" />}
+      <main>{canReset ? <NewPassword email={user.email} /> : <LinkStopped />}</main>
+    </div>
+  )
+}
+
+function LinkStopped() {
+  return (
+    <AuthStill
+      picture="station"
+      title="This link has stopped working"
+      text="It has expired, or it was already used once."
+      after={<Link to="/login" className="site-underlined">Back to login</Link>}
+    >
+      <Link to="/forgot-password" className="site-button">Get a New Link</Link>
+    </AuthStill>
+  )
+}
+
+function NewPassword({ email }) {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  const [values, setValues] = useState({ password: '', again: '' })
+  const [noteOf, refuse] = useFieldNotes(values)
+  const [answer, setAnswer] = useState(null) // to the last try, with the values it was about
+  const [busy, setBusy] = useState(false)
+
+  /** Ends the session on every device, so that an old login can't outlive the old password. The login page then opens. */
   const leave = async (notice) => {
     navigate('/login', { replace: true, state: notice ? { notice } : null })
     await logout()
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (submittingRef.current) return
-    const problem = validateNewPassword(password, confirmation)
-    if (problem) {
-      setError(problem)
+  const submit = async () => {
+    const notes = checkNewPassword(values)
+    if (notes) {
+      refuse(notes)
       return
     }
-
-    submittingRef.current = true
-    setLoading(true)
-    setError('')
-    try {
-      const { error: updateError } = await supabase.auth.updateUser({ password })
-      if (updateError) throw updateError
-      await leave('Your password has been updated. Please log in with your new password.')
-    } catch (err) {
-      console.error('Password update error:', err)
-      setError(getPasswordResetErrorMessage(err))
-    } finally {
-      submittingRef.current = false
-      setLoading(false)
+    setAnswer((current) => current && { ...current, values: null })
+    setBusy(true)
+    const { error } = await supabase.auth.updateUser({ password: values.password }).catch((error) => ({ error }))
+    if (error) {
+      console.error('Password update error:', error)
+      const { notes: wrong, message } = resetAnswer(error)
+      if (wrong) refuse(wrong)
+      else setAnswer({ message, values })
+    } else {
+      await leave('Your password has been changed. Please log in with the new one.')
     }
+    setBusy(false)
   }
 
-  if (!user || !passwordRecovery) {
-    return (
-      <AuthCard title="Link Not Valid" subtitle="This reset link has expired or was already used">
-        <Link to="/forgot-password" className={BUTTON_CLASS}>Request a New Link</Link>
-      </AuthCard>
-    )
-  }
+  const field = (name) => ({
+    name,
+    value: values[name],
+    note: noteOf(name),
+    autoComplete: 'new-password',
+    readOnly: busy,
+    onChange: (text) => setValues({ ...values, [name]: text }),
+  })
 
   return (
-    <AuthCard title="Set a New Password" subtitle={`For ${user.email}`} linkLogo={false}>
-      <form onSubmit={handleSubmit} className="space-y-5" aria-busy={loading}>
-        {error && (
-          <div id="reset-error" role="alert" className="px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm text-center">
-            {error}
-          </div>
-        )}
-        <div>
-          <label htmlFor="new-password" className="block text-sm font-medium text-white/60 mb-2">New password</label>
-          <PasswordInput
-            id="new-password"
-            label="new password"
-            required
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => { setPassword(e.target.value); setError('') }}
-            disabled={loading}
-            aria-describedby={error ? 'reset-error' : undefined}
-            className={INPUT_CLASS}
-          />
-        </div>
-        <div>
-          <label htmlFor="confirm-password" className="block text-sm font-medium text-white/60 mb-2">Confirm new password</label>
-          <PasswordInput
-            id="confirm-password"
-            label="confirmed password"
-            required
-            autoComplete="new-password"
-            value={confirmation}
-            onChange={(e) => { setConfirmation(e.target.value); setError('') }}
-            disabled={loading}
-            aria-describedby={error ? 'reset-error' : undefined}
-            className={INPUT_CLASS}
-          />
-        </div>
-        <button type="submit" disabled={loading} className={BUTTON_CLASS}>
-          {loading ? 'Saving...' : 'Save New Password'}
-        </button>
-        <button
-          type="button"
-          onClick={() => leave()}
-          disabled={loading}
-          className="block mx-auto text-sm text-white/60 hover:text-white transition-colors rounded disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6239BF]"
-        >
-          Cancel
-        </button>
-      </form>
-    </AuthCard>
+    <AuthStill
+      picture="station"
+      title="Make a new password"
+      text={`For ${email}`}
+      strip={answer && <Strip old={answer.values !== values}>{answer.message}</Strip>}
+      button={busy ? 'Saving…' : 'Save New Password'}
+      busy={busy}
+      after={<button type="button" className="site-underlined" onClick={() => !busy && leave()}>Cancel</button>}
+      onSubmit={submit}
+    >
+      {/* Tells a password manager whose password this is */}
+      <input type="text" autoComplete="username" value={email} readOnly hidden />
+      <PasswordField {...field('password')} label="New password" what="new password" placeholder="At least 6 characters" />
+      <PasswordField {...field('again')} label="Type it again" what="repeated password" placeholder="The same password" />
+    </AuthStill>
   )
 }
+
+export default ResetPasswordPage

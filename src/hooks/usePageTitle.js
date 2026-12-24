@@ -11,5 +11,3 @@ export function usePageTitle(title) {
     }
   }, [title])
 }
-
-export default usePageTitle

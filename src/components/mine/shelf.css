@@ -1,0 +1,420 @@
+/*
+ * Posters, and shelves of them: on My Projects, the Dashboard and your profile. The page sets --screen, the height
+ * of the window. A public profile uses the posters and the words under them on a shelf of its own (person-shelf).
+ */
+
+/* ---------- posters ---------- */
+
+.mine-poster {
+  display: block;
+  box-sizing: border-box;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #1B2120;
+}
+
+.mine-poster--none {
+  display: flex;
+  align-items: flex-end;
+  padding: 8%;
+  overflow: hidden;
+  background: #24504B;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+
+.mine-poster--none span {
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* The posters' own colours behind the first screen, side by side and blurred together */
+.mine-glow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  background: #17302F;
+}
+
+.mine-glow div {
+  flex: 1;
+  min-width: 0;
+  margin: -90px -2%;
+}
+
+.mine-glow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(80px) saturate(1.2);
+}
+
+.mine-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 8, 8, .72), rgba(7, 8, 8, .5) 45%, #070808 90%);
+}
+
+/* ---------- the shelf ---------- */
+
+/*
+ * --c posters beside each other and --r rows on the first screen. A poster is as tall as the screen allows,
+ * but never wider than its place. The first screen also holds the title; later rows get a screen of their own.
+ */
+.mine-films {
+  --c: 4;
+  --r: 1;
+  --gap: clamp(20px, 2.22vw, 56px);
+  --title: min(6vw, calc(var(--screen) * .085), 110px);
+  --head: calc(var(--header-height) + var(--screen) * .045 + var(--title));
+  --words: 162px; /* what stands under a poster, with a name of two lines */
+  --below: calc(var(--screen) * .02);
+  padding: 0 var(--side);
+}
+
+.mine-films-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-sizing: border-box;
+  height: var(--head);
+  padding: calc(var(--header-height) + var(--screen) * .0125) 0 calc(var(--screen) * .0325);
+}
+
+.mine-films-head :is(h1, h2) {
+  font-size: var(--title);
+  font-weight: 600;
+  letter-spacing: -.05em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Beside the title only when the empty frame is not on the first screen */
+.mine-start {
+  display: none;
+}
+
+.mine-films:is([data-places='5'], [data-places='6'], [data-places='7']) .mine-start {
+  display: inline-flex;
+}
+
+.mine-shelf {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--r), minmax(calc((var(--screen) - var(--head)) / var(--r)), auto));
+  grid-auto-rows: minmax(calc(var(--screen) / var(--r)), auto);
+  column-gap: var(--gap);
+}
+
+.mine-shelf > li {
+  --first: calc((var(--screen) - var(--head)) / var(--r));
+  --place: calc((100cqw - (var(--c) - 1) * var(--gap)) / var(--c));
+  --poster: max(150px, min(calc(var(--place) * 1.5), calc(var(--first) - var(--words) - var(--below))));
+  --free: calc(var(--first) - var(--poster) - var(--words) - var(--below));
+  min-width: 0;
+  padding-top: max(0px, calc(var(--free) * var(--above, .4)));
+}
+
+/* Later rows, each in the middle of its own screen */
+.mine-shelf > li:nth-child(n + 5) {
+  padding-top: max(0px, calc((var(--screen) - var(--poster) - var(--words)) * .5));
+}
+
+.mine-shelf > li:nth-child(4n + 5) {
+  scroll-snap-align: start;
+}
+
+:is(.mine-shelf, .person-shelf) :is(.mine-poster, .mine-frame) {
+  width: auto;
+  height: var(--poster);
+  max-width: 100%;
+}
+
+:is(.mine-shelf, .person-shelf) .mine-poster--none {
+  width: calc(var(--poster) * 2 / 3);
+}
+
+.mine-film-open {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.mine-film-open .mine-poster,
+.mine-frame {
+  transition: box-shadow .15s, border-color .15s;
+}
+
+.mine-film-open:hover .mine-poster {
+  box-shadow: 0 0 0 3px #F0F1EF;
+}
+
+:is(.mine-shelf, .person-shelf) :is(h2, h3) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  width: fit-content;
+  max-width: 100%;
+  margin: 13px 0 0;
+  padding: 3px 0 2px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+:is(.mine-shelf, .person-shelf) .mine-film-open:hover :is(h2, h3) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.mine-film-status,
+.mine-film-note {
+  min-height: 24px;
+  color: #C3C9C7;
+  line-height: 24px;
+}
+
+.mine-film-status[data-hot='true'],
+.mine-film-note a {
+  color: #F4CB8E;
+  font-weight: 500;
+}
+
+.mine-shelf .mine-links {
+  margin-top: 4px;
+}
+
+.mine-shelf .mine-links a {
+  padding: 3px 0;
+}
+
+.mine-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  aspect-ratio: 2 / 3;
+  border: 2px dashed #7C8785;
+  border-radius: 6px;
+  background: rgba(7, 8, 8, .35);
+}
+
+.mine-film-open:hover .mine-frame {
+  border-color: #F0F1EF;
+}
+
+.mine-frame svg {
+  width: 54px;
+  height: 54px;
+}
+
+.mine-film-open:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- grey stand-ins while something loads ---------- */
+
+.mine-waiting {
+  display: block;
+  border-radius: 6px;
+  background: #1B2120;
+  animation: mine-waiting 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes mine-waiting {
+  to { background: #2A3433; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mine-waiting {
+    animation: none;
+  }
+}
+
+:is(.mine-shelf, .person-shelf) .mine-poster.mine-waiting {
+  width: calc(var(--poster) * 2 / 3);
+}
+
+.mine-waiting-line {
+  width: 60%;
+  height: 26px;
+  margin-top: 16px;
+}
+
+/* ---------- smaller laptops ---------- */
+
+@media (max-width: 1199px) and (min-aspect-ratio: 1/1) and (min-width: 641px) {
+  .mine-films {
+    --c: 3;
+  }
+
+  .mine-films[data-places='4'] .mine-start {
+    display: inline-flex;
+  }
+
+  .mine-shelf > li:nth-child(n + 4) {
+    padding-top: max(0px, calc((var(--screen) - var(--poster) - var(--words)) * .5));
+  }
+
+  .mine-shelf > li:nth-child(4n + 5) {
+    scroll-snap-align: none;
+  }
+
+  .mine-shelf > li:nth-child(3n + 4) {
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- windows taller than wide: two rows of posters, and the halves under each other ---------- */
+
+@media (max-aspect-ratio: 1/1) and (min-width: 641px) {
+  .mine-films {
+    --c: 2;
+    --r: 2;
+    --title: min(9vw, calc(var(--screen) * .06), 110px);
+  }
+
+  .mine-films[data-places='2'] {
+    --r: 1;
+  }
+
+  .mine-films[data-places='3'] {
+    --c: 3;
+    --r: 1;
+  }
+
+  .mine-films:is([data-places='5'], [data-places='6'], [data-places='7']) {
+    --c: 3;
+  }
+
+  .mine-films:is([data-places='5'], [data-places='6']) .mine-start {
+    display: none;
+  }
+
+  .mine-shelf > li:nth-child(n + 5) {
+    padding-top: max(0px, calc(var(--free) * .4));
+  }
+
+  .mine-shelf > li:nth-child(n + 7) {
+    padding-top: max(0px, calc((var(--screen) / 2 - var(--poster) - var(--words)) * .5));
+  }
+
+  .mine-shelf > li:nth-child(4n + 5) {
+    scroll-snap-align: none;
+  }
+
+  .mine-shelf > li:nth-child(6n + 7) {
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- narrow windows ---------- */
+
+@media (max-width: 760px) {
+  .mine-film-status .mine-long {
+    display: none;
+  }
+
+  .mine-film-status .mine-short {
+    display: inline;
+  }
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 640px) {
+  /* shelf */
+  .mine-films {
+    padding-bottom: 38px;
+  }
+
+  .mine-films-head {
+    gap: 10px;
+    height: auto;
+    padding: calc(var(--header-height) + 14px) 0 24px;
+  }
+
+  .mine-films-head :is(h1, h2) {
+    font-size: min(11.5vw, 46px);
+  }
+
+  .mine-films:is([data-places='5'], [data-places='6'], [data-places='7']) :is(h1, h2) {
+    font-size: min(9.6vw, 42px);
+  }
+
+  .mine-films .mine-start {
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 16px;
+  }
+
+  .mine-shelf {
+    grid-template-rows: none;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: auto;
+    gap: 26px 16px;
+    font-size: 16px;
+  }
+
+  .mine-shelf > li:nth-child(n) {
+    padding-top: 0;
+    scroll-snap-align: none;
+  }
+
+  .mine-film-open {
+    width: auto;
+  }
+
+  :is(.mine-shelf, .person-shelf) :is(.mine-poster, .mine-frame) {
+    width: 100%;
+    height: auto;
+  }
+
+  :is(.mine-shelf, .person-shelf) :is(.mine-poster--none, .mine-poster.mine-waiting) {
+    width: 100%;
+  }
+
+  .mine-poster--none {
+    font-size: 19px;
+  }
+
+  :is(.mine-shelf, .person-shelf) :is(h2, h3) {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+
+  .mine-film-status,
+  .mine-film-note {
+    min-height: 22px;
+    line-height: 22px;
+  }
+
+  .mine-shelf .mine-links a {
+    padding: 8px 0;
+  }
+}
+
+/* ---------- phones held sideways, and very low windows: sections may be longer than the screen ---------- */
+
+@media (min-width: 641px) and (max-height: 480px) {
+  .mine-films {
+    --title: 38px;
+    --below: 0px;
+  }
+}

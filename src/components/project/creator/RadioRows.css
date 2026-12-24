@@ -1,0 +1,61 @@
+/* One choice out of a few (RadioRows.jsx) */
+
+.manage-choices {
+  margin-top: 18px;
+  border-top: 1px solid #3A4443;
+}
+
+.manage-choices label {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  min-height: 66px;
+  padding: 8px 0;
+  border-bottom: 1px solid #3A4443;
+  cursor: pointer;
+}
+
+.manage-choices input {
+  width: 20px;
+  height: 20px;
+  accent-color: #E5AE63;
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.manage-choices strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.manage-choices small {
+  display: block;
+  color: #B9C0BE;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.manage-choices em {
+  color: #F4CB8E;
+  font-style: normal;
+}
+
+@media (max-width: 640px) {
+  .manage-choices label {
+    gap: 10px;
+    min-height: 58px;
+    padding: 6px 0;
+  }
+
+  .manage-choices strong {
+    font-size: 17px;
+  }
+
+  .manage-choices small {
+    font-size: 15px;
+  }
+}

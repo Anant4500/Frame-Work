@@ -1,0 +1,1280 @@
+/*
+ * Create Project. Every section is one screen. Sizes are given in --u, which is about a hundredth of the window's
+ * width, or less when the window is low: like this the page keeps its proportions on every screen.
+ */
+
+.film-page {
+  --screen: 100vh;
+  --u: min(1vw, calc(var(--screen) * .018));
+}
+
+@supports (height: 100svh) {
+  .film-page {
+    --screen: 100svh;
+  }
+}
+
+.film-screen {
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--screen);
+  scroll-snap-align: start;
+}
+
+.film-page .site-footer {
+  border-top: 1px solid #1F2827;
+  scroll-snap-align: end;
+}
+
+.film-page h2 {
+  font-size: max(32px, calc(var(--u) * 3.9));
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.film-page h3 {
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.film-banner {
+  padding: 15px 18px;
+  border-radius: 4px;
+  background: #4A1D15;
+  color: #FFE1D9;
+  line-height: 1.45;
+}
+
+.film-page .film-problem {
+  color: #FFB3A1;
+}
+
+.film-page input:disabled,
+.film-page button:disabled {
+  cursor: default;
+}
+
+/* The poster's own colours behind a screen */
+.film-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #17302F;
+}
+
+.film-glow img {
+  position: absolute;
+  top: -90px;
+  left: -90px;
+  width: calc(100% + 180px);
+  max-width: none;
+  height: calc(100% + 180px);
+  object-fit: cover;
+  filter: blur(80px) saturate(1.2);
+}
+
+.film-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 8, 8, .74), rgba(7, 8, 8, .6) 45%, #070808 92%);
+}
+
+/* ---------- the first screen ---------- */
+
+.film-opening {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: calc(var(--u) * 27.8) minmax(0, 1fr);
+  gap: calc(var(--u) * 5.8);
+  height: var(--screen);
+  padding: calc(var(--header-height) + var(--u) * 1.25) var(--side) calc(var(--u) * 2);
+}
+
+.film-poster {
+  position: relative;
+}
+
+.film-frame {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(7, 8, 8, .35);
+}
+
+.film-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.film-frame[data-empty] {
+  border: 1px dashed #8FA09D;
+  transition: background-color .15s, border-color .15s;
+}
+
+.film-frame[data-empty]:hover {
+  border-color: #F0F1EF;
+  background: rgba(7, 8, 8, .5);
+}
+
+.film-frame p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 20px;
+  color: #D9E3E1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.film-frame svg {
+  width: max(34px, calc(var(--u) * 3));
+}
+
+.film-frame strong {
+  margin: 14px 0 2px;
+  color: #F0F1EF;
+  font-size: max(22px, calc(var(--u) * 1.95));
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+
+:is(.film-frame, .film-file):has(.site-file-input:focus-visible) {
+  outline: 2px solid #E5AE63;
+  outline-offset: 3px;
+}
+
+.film-under {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 18px;
+  margin-top: max(10px, calc(var(--u) * .9));
+  color: #C3C9C7;
+  font-size: max(16px, calc(var(--u) * 1.1));
+  line-height: 1.5;
+}
+
+.film-under :is(label, button) {
+  position: relative;
+  margin-right: 18px;
+  color: #F0F1EF;
+  cursor: pointer;
+}
+
+/* 44px to press, though the words are lower */
+.film-page :is(.film-under, .film-file-links) :is(label, button)::after {
+  content: '';
+  position: absolute;
+  inset: -10px -8px;
+}
+
+.film-fields {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.film-fields .film-banner {
+  margin-bottom: calc(var(--u) * 1.5);
+}
+
+.film-field {
+  flex: none;
+}
+
+.film-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #D3D7D6;
+  font-size: max(16px, calc(var(--u) * 1.18));
+  line-height: 1.45;
+}
+
+/* The words lie under the field in the same type, and make the field as tall as they are */
+.film-text {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  border-bottom: 1px solid #8B9291;
+}
+
+.film-text::after,
+.film-text textarea {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.film-text::after {
+  content: attr(data-text) ' ';
+  visibility: hidden;
+}
+
+.film-text textarea {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: none;
+  color: #F0F1EF;
+  caret-color: #E5AE63;
+  resize: none;
+}
+
+/* The line below says where the keyboard is */
+.film-text textarea:focus {
+  outline: none;
+}
+
+.film-text::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: #E5AE63;
+  opacity: 0;
+  transition: opacity .15s;
+}
+
+.film-text:focus-within::before {
+  opacity: 1;
+}
+
+.film-page .film-text textarea::placeholder {
+  color: #A3B2AF;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.film-page .film-text textarea:focus::placeholder {
+  opacity: 0;
+}
+
+.film-field .film-problem {
+  margin-top: 8px;
+}
+
+.film-text:has([aria-invalid])::before {
+  background: #FFB3A1;
+  opacity: 1;
+}
+
+.film-name {
+  margin-bottom: calc(var(--u) * 2.36);
+}
+
+.film-name .film-text {
+  border: 0;
+  font-weight: 600;
+  letter-spacing: -.05em;
+  line-height: 1.05;
+}
+
+/* Inside the field, or the field would cut off the lowest part of a "y" */
+.film-name .film-text::after,
+.film-name .film-text textarea {
+  padding: 2px 0 max(8px, calc(var(--u) * .9));
+}
+
+/* Always gold under the name */
+.film-name .film-text::before {
+  opacity: 1;
+}
+
+.film-name--large .film-text {
+  font-size: calc(var(--u) * 5.8);
+}
+
+.film-name--medium .film-text {
+  font-size: calc(var(--u) * 4);
+}
+
+.film-name--small .film-text {
+  font-size: calc(var(--u) * 2.9);
+}
+
+.film-line {
+  margin-bottom: calc(var(--u) * 2.2);
+}
+
+.film-line .film-text {
+  padding: calc(var(--u) * .4) 0 calc(var(--u) * .95);
+  font-size: max(20px, calc(var(--u) * 2.08));
+  letter-spacing: -.02em;
+  line-height: 1.3;
+}
+
+/* Takes what is left of the screen, and scrolls inside when even that is too little */
+.film-story {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.film-story > :not(.film-text) {
+  flex: none;
+}
+
+.film-story .film-text {
+  grid-template-rows: minmax(0, 1fr);
+  flex: 0 1 auto;
+  min-height: 4.6em;
+  padding: calc(var(--u) * .55) 0 calc(var(--u) * 1.1);
+  font-size: max(17px, calc(var(--u) * 1.67 * var(--fit, 1)));
+  letter-spacing: -.015em;
+  line-height: 1.5;
+}
+
+.film-story .film-text::after {
+  overflow: hidden;
+}
+
+/* The red lines need room too, so here the story gives up some of its own when the screen is low */
+.film-fields:has(.film-banner) .film-story .film-text {
+  min-height: 2.6em;
+  overflow: clip;
+}
+
+.film-fields:has(.film-banner) .film-story .film-text::after {
+  min-height: 3.2em;
+}
+
+.film-page .film-field:has(.film-problem) {
+  margin-bottom: calc(var(--u) * 1.7);
+}
+
+.film-page .film-story:has(.film-problem) {
+  margin-bottom: 0;
+}
+
+.film-story textarea {
+  overflow-y: auto;
+  scrollbar-color: #6E7F7C transparent;
+  scrollbar-width: thin;
+}
+
+/* ---------- the sentence ---------- */
+
+.film-details {
+  z-index: 1; /* its windows with options may reach over the next section */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--u) * 3) var(--side);
+  background: #17302F;
+}
+
+.film-details .film-banner {
+  align-self: flex-start;
+  margin-bottom: calc(var(--u) * 2.4);
+}
+
+.film-sentence {
+  position: relative;
+  color: #C4D3D0;
+  font-size: max(24px, calc(var(--u) * 4.3 * var(--fit, 1)));
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.42;
+}
+
+/* The box itself says where the keyboard is */
+.film-tags input:focus-visible {
+  outline: none;
+}
+
+/* tags */
+.film-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(var(--u) * 2.2);
+  margin-top: calc(var(--u) * 2.2 - 6px);
+  font-size: max(18px, calc(var(--u) * 1.46 * var(--fit, 1)));
+}
+
+.film-tags ul {
+  display: contents;
+}
+
+.film-tags li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.film-tags li button {
+  flex: none;
+  width: 36px;
+  min-height: 40px;
+  padding: 0 11px;
+}
+
+.film-tags li svg {
+  width: 100%;
+}
+
+.film-tags li button:hover {
+  color: #F4CB8E;
+}
+
+.film-add-tag {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  color: #F4CB8E;
+}
+
+.film-add-tag svg {
+  width: 18px;
+}
+
+.film-add-tag:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.film-tags input {
+  box-sizing: border-box;
+  width: 12em;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-bottom: 2px solid #F4CB8E;
+  background: #0F2322;
+  caret-color: #E5AE63;
+}
+
+.film-tags > span {
+  color: #C4D3D0;
+}
+
+.film-tags .film-problem {
+  font-size: max(17px, calc(var(--u) * 1.2));
+}
+
+.film-need {
+  margin-top: calc(var(--u) * 1.7);
+  color: #D9E3E1;
+  font-size: max(17px, calc(var(--u) * 1.25));
+}
+
+.film-need[data-wrong] {
+  color: #FFB3A1;
+}
+
+/* ---------- two halves: the roles, and the script with the end ---------- */
+
+.film-halves {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  height: var(--screen);
+}
+
+.film-halves > section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: calc(var(--u) * 5.2) var(--side) calc(var(--u) * 2.4);
+  overflow: hidden;
+}
+
+.film-roles .film-banner {
+  margin-bottom: calc(var(--u) * 2);
+}
+
+.film-norole {
+  margin-top: calc(var(--u) * 3.4);
+}
+
+.film-norole strong {
+  display: block;
+  padding-bottom: calc(var(--u) * .9);
+  border-bottom: 2px solid #E5AE63;
+  color: #A3B2AF;
+  font-size: max(30px, calc(var(--u) * 4));
+  font-weight: 400;
+  letter-spacing: -.05em;
+  line-height: 1.1;
+}
+
+.film-norole p {
+  margin-top: calc(var(--u) * 1.25);
+  color: #C3C9C7;
+  font-size: max(18px, calc(var(--u) * 1.4));
+  letter-spacing: -.01em;
+}
+
+.film-norole[data-wrong] strong {
+  border-color: #FFB3A1;
+}
+
+.film-norole[data-wrong] p {
+  color: #FFB3A1;
+}
+
+/* Rows become lower as there are more of them; after that the list scrolls */
+.film-roles ul {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  margin: calc(var(--u) * 1.4) -10px 0 -4px;
+  padding: 0 10px 0 4px;
+  overflow-y: auto;
+  scrollbar-color: #4F5C5A transparent;
+  scrollbar-width: thin;
+}
+
+.film-roles li {
+  display: grid;
+  flex: 0 1 calc(var(--u) * 10.2);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 calc(var(--u) * 2.36);
+  padding: 6px 0;
+  border-bottom: 1px solid #34403E;
+}
+
+.film-roles li h3 {
+  font-size: max(21px, calc(var(--u) * 2.5));
+}
+
+.film-roles li h3[data-long],
+.film-roles [data-many] h3 {
+  font-size: max(20px, calc(var(--u) * 1.8));
+}
+
+.film-roles [data-many] h3[data-long] {
+  font-size: max(18px, calc(var(--u) * 1.5));
+}
+
+/* The real list lies unseen over its words, which are only as wide as they need to be */
+.film-level {
+  position: relative;
+  display: inline-block;
+  color: #D3D7D6;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.film-level select {
+  position: absolute;
+  inset: -3px -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 6px);
+  font-size: 16px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.film-level option {
+  background: #1B2120;
+  color: #F0F1EF;
+}
+
+.film-level > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.film-level svg {
+  width: 13px;
+}
+
+.film-level:hover {
+  color: #FFFFFF;
+}
+
+.film-level:has(:focus-visible) {
+  border-radius: 2px;
+  outline: 2px solid #E5AE63;
+  outline-offset: 3px;
+}
+
+.film-places {
+  display: flex;
+  align-items: center;
+  height: max(44px, calc(var(--u) * 3.3));
+  border: 1px solid #8B9291;
+  border-radius: 4px;
+}
+
+.film-places button {
+  display: grid;
+  place-items: center;
+  width: max(44px, calc(var(--u) * 3.2));
+  height: 100%;
+}
+
+.film-places button:focus-visible {
+  outline-offset: -3px;
+}
+
+.film-places button:hover:not(:disabled) {
+  background: #1B2120;
+}
+
+.film-places button:disabled {
+  color: #66706E;
+}
+
+.film-places svg {
+  width: max(15px, calc(var(--u) * 1.1));
+}
+
+.film-places b {
+  min-width: 1.6em;
+  font-size: max(19px, calc(var(--u) * 1.46));
+  font-weight: 600;
+  text-align: center;
+}
+
+.film-remove {
+  min-height: 44px;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.film-finder {
+  background: #111716;
+}
+
+.film-page .film-finder h2 {
+  font-size: max(27px, calc(var(--u) * 2.5));
+}
+
+.film-search {
+  position: relative;
+  flex: none;
+  margin: calc(var(--u) * 1.6) 0 calc(var(--u) * .7);
+}
+
+.film-search svg {
+  position: absolute;
+  top: calc(50% - 10px);
+  left: 16px;
+  width: 20px;
+  color: #C3C9C7;
+  pointer-events: none;
+}
+
+.film-search input {
+  box-sizing: border-box;
+  width: 100%;
+  height: max(48px, calc(var(--u) * 3.75));
+  padding: 0 12px 0 48px;
+  border: 1px solid #8B9291;
+  border-radius: 4px;
+  background: none;
+  color-scheme: dark;
+  font-size: max(17px, calc(var(--u) * 1.18));
+}
+
+.film-search input[aria-invalid] {
+  border-color: #FFB3A1;
+}
+
+.film-page .film-search input::placeholder {
+  color: #C3C9C7;
+  opacity: 1;
+}
+
+.film-page .film-search input:focus::placeholder {
+  opacity: 0;
+}
+
+/* As many as fit (useRoom.js). What somebody searched for is all there, and scrolls. */
+.film-finder ul {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+.film-finder ul[data-searching] {
+  margin-right: -10px;
+  padding-right: 10px;
+  overflow-y: auto;
+  scrollbar-color: #4F5C5A transparent;
+  scrollbar-width: thin;
+}
+
+.film-finder [data-over] {
+  visibility: hidden;
+}
+
+.film-finder li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--u) * 5.8);
+  padding: 8px 0;
+  border-bottom: 1px solid #2A3433;
+  text-align: left;
+}
+
+.film-finder li button:focus-visible {
+  outline-offset: -2px;
+}
+
+.film-finder li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.film-finder strong {
+  display: block;
+  font-size: max(18px, calc(var(--u) * 1.39));
+  font-weight: 500;
+  letter-spacing: -.015em;
+  line-height: 1.3;
+}
+
+.film-finder small {
+  display: block;
+  color: #C3C9C7;
+  font-size: max(16px, calc(var(--u) * 1.11));
+  line-height: 1.4;
+}
+
+.film-finder li svg {
+  flex: none;
+  width: max(20px, calc(var(--u) * 1.5));
+}
+
+.film-finder li button:hover:not(:disabled) :is(strong, svg) {
+  color: #F4CB8E;
+}
+
+.film-finder button:disabled,
+.film-finder button:disabled small {
+  color: #8E9795;
+}
+
+.film-finder em {
+  font-style: normal;
+}
+
+.film-nomatch {
+  flex: 1 1 0;
+  color: #D3D7D6;
+  overflow-wrap: anywhere;
+}
+
+#film-every-role {
+  flex: none;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 6px;
+}
+
+/* the script */
+.film-script {
+  background: #17302F;
+}
+
+.film-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: calc(var(--u) * .7);
+  padding: calc(var(--u) * 1.5) 0 calc(var(--u) * 1.8);
+  border-bottom: 1px solid #35605B;
+}
+
+.film-file > svg {
+  flex: none;
+  width: max(34px, calc(var(--u) * 2.75));
+}
+
+.film-file > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.film-file p {
+  color: #D9E3E1;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.film-page .film-file h3 {
+  font-size: max(20px, calc(var(--u) * 1.6));
+}
+
+.film-file-links {
+  position: relative;
+  display: flex;
+  gap: 20px;
+}
+
+.film-file-links :is(label, button) {
+  position: relative;
+  font-size: max(16px, calc(var(--u) * 1.18));
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.film-page .film-script > h3 {
+  margin: calc(var(--u) * 2) 0 calc(var(--u) * .4);
+  font-size: max(25px, calc(var(--u) * 2.2));
+}
+
+.film-page .film-script .manage-choices {
+  margin: 0;
+  border: 0;
+}
+
+.film-page .film-script .manage-choices label {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--u) * 1.25);
+  min-height: 0;
+  padding: calc(var(--u) * 1.3) 0;
+  border-bottom: 1px solid #35605B;
+}
+
+.film-page .film-script .manage-choices input {
+  appearance: none;
+  box-sizing: border-box;
+  align-self: start;
+  width: max(24px, calc(var(--u) * 1.8));
+  height: max(24px, calc(var(--u) * 1.8));
+  margin: 2px 0 0;
+  border: 2px solid #A9BBB8;
+  border-radius: 50%;
+}
+
+.film-page .film-script .manage-choices input:checked {
+  border: max(7px, calc(var(--u) * .55)) solid #E5AE63;
+}
+
+.film-page .film-script .manage-choices label:hover input:not(:checked) {
+  border-color: #F0F1EF;
+}
+
+.film-page .film-script .manage-choices strong {
+  font-size: max(19px, calc(var(--u) * 1.6));
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+.film-page .film-script .manage-choices small {
+  color: #D9E3E1;
+  font-size: max(16px, calc(var(--u) * 1.18));
+  line-height: 1.45;
+}
+
+/* the end */
+.film-halves > .film-last {
+  align-items: center;
+  justify-content: center;
+  padding-block: calc(var(--u) * 1.5);
+  text-align: center;
+}
+
+.film-last > :not(.film-glow) {
+  position: relative;
+}
+
+.film-cover {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  width: calc(var(--u) * 19.4);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #24504B;
+}
+
+.film-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.film-cover span {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 8%;
+  font-size: calc(var(--u) * 1.9);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.film-cover [data-empty] {
+  color: #A9C4BF;
+  font-weight: 400;
+}
+
+.film-page .film-last h3 {
+  display: -webkit-box;
+  flex: none;
+  max-width: 100%;
+  margin: calc(var(--u) * 1.5) 0 4px;
+  overflow: hidden;
+  font-size: max(24px, calc(var(--u) * 2.2));
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.film-last h3[data-empty] {
+  color: #C3C9C7;
+}
+
+.film-about {
+  display: -webkit-box;
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  color: #D3D7D6;
+  font-size: max(17px, calc(var(--u) * 1.25));
+  line-height: 1.4;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.film-last .site-button {
+  flex: none;
+  width: min(100%, max(220px, calc(var(--u) * 19.4)));
+  min-height: max(50px, calc(var(--u) * 4));
+  padding: 0 12px;
+  margin-top: calc(var(--u) * 1.5);
+  font-size: max(18px, calc(var(--u) * 1.32));
+}
+
+.film-last .site-button[aria-disabled] {
+  border-color: #B4BABA;
+  background: #B4BABA;
+  cursor: progress;
+}
+
+.film-told {
+  flex: none;
+  max-width: 24em;
+  margin-top: 14px;
+  color: #D3D7D6;
+  font-size: max(16px, calc(var(--u) * 1.18));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* ---------- windows taller than wide ---------- */
+
+@media (max-aspect-ratio: 1/1) and (min-width: 641px) {
+  .film-page {
+    --u: min(1.5vw, calc(var(--screen) * .0125));
+  }
+
+  .film-opening {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--u) * 1.8);
+  }
+
+  .film-poster {
+    justify-self: center;
+    width: calc(var(--screen) * .235);
+  }
+
+  .film-under {
+    justify-content: center;
+    width: max-content;
+    max-width: 400px;
+    margin-left: 50%;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  .film-opening:has(.film-banner) .film-poster {
+    width: calc(var(--screen) * .15);
+  }
+
+  .film-halves {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .film-halves > section {
+    padding-block: calc(var(--u) * 3) calc(var(--u) * 1.6);
+  }
+
+  .film-page .film-script .manage-choices label {
+    padding: calc(var(--u) * 1.05) 0;
+  }
+
+  .film-cover {
+    width: calc(var(--screen) * .17);
+  }
+}
+
+/* ---------- phones: as long as it needs to be ---------- */
+
+@media (max-width: 640px) {
+  .film-page {
+    --u: 10px;
+  }
+
+  .film-page h2 {
+    font-size: 38px;
+  }
+
+  .film-opening {
+    display: block;
+    height: auto;
+    padding: calc(var(--header-height) + 8px) var(--side) 40px;
+  }
+
+  .film-poster {
+    width: 220px;
+    margin: 0 auto 28px;
+  }
+
+  .film-under {
+    justify-content: center;
+    width: max-content;
+    max-width: calc(100vw - 40px);
+    margin: 12px 0 0 50%;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  .film-fields .film-banner {
+    margin-bottom: 26px;
+  }
+
+  .film-name {
+    margin-bottom: 26px;
+  }
+
+  .film-name--large .film-text {
+    font-size: 44px;
+  }
+
+  .film-name--medium .film-text {
+    font-size: 36px;
+  }
+
+  .film-name--small .film-text {
+    font-size: 29px;
+  }
+
+  .film-line {
+    margin-bottom: 26px;
+  }
+
+  .film-line .film-text {
+    padding: 6px 0 14px;
+    font-size: 21px;
+  }
+
+  .film-story .film-text {
+    padding: 8px 0 16px;
+    font-size: 18px;
+  }
+
+  .film-details {
+    padding: 48px var(--side);
+  }
+
+  .film-sentence {
+    font-size: 33px;
+    line-height: 1.5;
+  }
+
+  .film-tags {
+    gap: 4px 24px;
+    margin-top: 24px;
+    font-size: 18px;
+  }
+
+  .film-need {
+    margin-top: 20px;
+    font-size: 17px;
+  }
+
+  .film-halves {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+
+  .film-halves > section {
+    padding: 44px var(--side);
+  }
+
+  .film-roles ul {
+    flex: none;
+    margin-top: 14px;
+    overflow: visible;
+  }
+
+  .film-roles li {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    padding: 18px 0 10px;
+  }
+
+  .film-page .film-roles li h3 {
+    font-size: 23px;
+  }
+
+  .film-remove {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .film-norole {
+    margin-top: 22px;
+  }
+
+  .film-norole strong {
+    font-size: 33px;
+  }
+
+  .film-page .film-finder h2 {
+    font-size: 30px;
+  }
+
+  .film-search {
+    margin: 20px 0 8px;
+  }
+
+  .film-finder ul {
+    --rows: 4;
+    flex: none;
+  }
+
+  .film-finder [data-over] {
+    display: none;
+  }
+
+  .film-finder ul[data-searching] {
+    max-height: 420px;
+  }
+
+  .film-finder li button {
+    min-height: 74px;
+  }
+
+  .film-file {
+    gap: 14px;
+    margin-top: 4px;
+    padding: 22px 0 26px;
+  }
+
+  .film-page .film-script > h3 {
+    margin: 28px 0 4px;
+    font-size: 26px;
+  }
+
+  .film-page .film-script .manage-choices label {
+    gap: 14px;
+    padding: 16px 0;
+  }
+
+  .film-halves > .film-last {
+    padding-block: 56px 48px;
+  }
+
+  .film-cover {
+    width: 220px;
+  }
+
+  .film-cover span {
+    font-size: 26px;
+  }
+
+  .film-page .film-last h3 {
+    margin: 20px 0 4px;
+    font-size: 29px;
+  }
+
+  .film-last .site-button {
+    width: 100%;
+    min-height: 58px;
+    margin-top: 22px;
+    font-size: 19px;
+  }
+}
+
+/* a script's links go under its name on narrow phones */
+@media (max-width: 479px) {
+  .film-file {
+    flex-wrap: wrap;
+  }
+
+  .film-file > div {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .film-file-links {
+    gap: 26px;
+    margin: 4px 0 0 48px;
+  }
+}
+
+/* ---------- phones held sideways, and very low windows: sections may be longer than the screen ---------- */
+
+@media (min-width: 641px) and (max-height: 480px) {
+  .film-page {
+    --u: 9px;
+  }
+
+  .film-opening,
+  .film-halves {
+    height: auto;
+  }
+
+  .film-roles ul {
+    flex: none;
+    overflow: visible;
+  }
+
+  .film-finder ul {
+    --rows: 4;
+    flex: none;
+  }
+
+  .film-finder [data-over] {
+    display: none;
+  }
+
+  .film-finder ul[data-searching] {
+    max-height: 260px;
+  }
+}

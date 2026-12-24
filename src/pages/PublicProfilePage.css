@@ -1,0 +1,783 @@
+/*
+ * A public profile: the person on the left, their films on the right, on one screen. More films than fit beside each
+ * other get a screen for every row, while the person stays in place. Sizes are given in --u, as on your own profile.
+ * The posters and the words under them are in components/mine/shelf.css.
+ */
+
+.person-page {
+  --screen: 100vh;
+  --u: min(1vw, calc(var(--screen) * .018));
+}
+
+@supports (height: 100svh) {
+  .person-page {
+    --screen: 100svh;
+  }
+}
+
+.person-screen {
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--screen);
+  scroll-snap-align: start;
+}
+
+.person-page .site-footer {
+  border-top: 1px solid #1F2827;
+  scroll-snap-align: end;
+}
+
+/* The colours of the films stay behind the page however many rows there are */
+.person-page .mine-glow {
+  position: sticky;
+  inset: 0 auto auto;
+  height: var(--screen);
+  margin-bottom: calc(var(--screen) * -1);
+}
+
+.person-page .mine-glow::after {
+  background:
+    linear-gradient(90deg, rgba(7, 8, 8, .86) 30%, rgba(7, 8, 8, .5) 70%),
+    linear-gradient(180deg, rgba(7, 8, 8, .5), rgba(7, 8, 8, 0) 30%, rgba(7, 8, 8, 0) 60%, #070808 95%);
+}
+
+.person-page .person-noglow {
+  background: radial-gradient(80% 110% at 78% 30%, #2C5D58, #17302F 50%, #0B1413 90%);
+}
+
+.person-bar {
+  position: absolute;
+  top: calc(var(--header-height) - 8px);
+  right: var(--side);
+  left: var(--side);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.person-bar > * {
+  padding: 10px 0;
+}
+
+.person-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.person-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.person-back svg {
+  width: 9px;
+  height: 14px;
+}
+
+/* ---------- where everything goes ---------- */
+
+.person-room {
+  position: relative;
+  container-type: inline-size;
+  margin: 0 var(--side);
+}
+
+/*
+ * --c posters beside each other. They are as tall as the window allows (--tall), but never wider than their place.
+ * What they do not need goes to the person beside them.
+ */
+.person-grid {
+  --c: 3;
+  --between: calc(var(--u) * 3.9);
+  --gap: max(14px, calc(var(--u) * 1.53));
+  --top: calc(var(--header-height) + 30px + var(--u) * 2.6);
+  --head: calc(max(24px, var(--u) * 2.08) * 1.15 + var(--u) * 1.4);
+  --words: 150px; /* what stands under a poster: a name and roles of two lines each */
+  --below: calc(var(--screen) * .02);
+  --tall: calc(var(--screen) - var(--top) - var(--head) - var(--words) - var(--below));
+  --asked: calc(var(--tall) * 2 / 3 * 1.12 * var(--c) + var(--gap) * (var(--c) - 1));
+  --left: clamp(max(300px, calc(var(--u) * 27.8)), calc(100cqw - var(--between) - var(--asked)), 40cqw);
+  --place: calc((100cqw - var(--left) - var(--between) - var(--gap) * (var(--c) - 1)) / var(--c));
+  --poster: max(150px, min(calc(var(--place) * 1.5), var(--tall)));
+  --lift: max(0px, calc((var(--tall) - var(--poster)) * .3));
+  --row: min(var(--screen), calc((var(--poster) + var(--words)) * 1.45));
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--between);
+}
+
+[data-columns='4'] .person-grid {
+  --c: 4;
+  --words: 172px;
+}
+
+[data-columns='2'] .person-grid {
+  --c: 2;
+}
+
+/* One film: its words stand beside the poster */
+[data-columns='1'] .person-grid {
+  --c: 1;
+  --words: 0px;
+  --tall: min(calc(var(--screen) - var(--top) - var(--head) - var(--screen) * .05), calc(var(--screen) * .66));
+  --asked: calc(var(--tall) * 1.4);
+  --poster: max(150px, min(calc(var(--place) * .78), var(--tall)));
+}
+
+/* ---------- the person ---------- */
+
+.person-who {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  column-gap: calc(var(--u) * 1.53);
+  box-sizing: border-box;
+  min-height: var(--screen);
+  padding: calc(var(--top) + var(--lift)) 0 calc(var(--screen) * .03);
+}
+
+.person-who[data-open] {
+  position: static;
+}
+
+.person-face {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: max(84px, calc(var(--u) * 7.22));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #31605B;
+  font-size: calc(var(--u) * 3.6);
+  font-weight: 600;
+}
+
+.person-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.person-id {
+  min-width: 0;
+}
+
+.person-kind {
+  color: #F4CB8E;
+  font-size: max(16px, calc(var(--u) * 1.18));
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.person-id h1 {
+  font-size: max(32px, calc(var(--u) * 3.2));
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.person-id h1[data-size='medium'] {
+  font-size: max(26px, calc(var(--u) * 2.3));
+}
+
+.person-id h1[data-size='small'] {
+  font-size: max(20px, calc(var(--u) * 1.6));
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+
+.person-say {
+  grid-column: 1 / -1;
+  margin-top: calc(var(--u) * 1.4);
+  color: #D3D7D6;
+  font-size: max(18px, calc(var(--u) * 1.39));
+  letter-spacing: -.012em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.person-say strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.person-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #8E9795;
+}
+
+.person-dot[data-tone='yes'] {
+  background: #8CC7C0;
+}
+
+.person-dot[data-tone='partly'] {
+  background: #E5AE63;
+}
+
+.person-intro,
+.person-skills {
+  grid-column: 1 / -1;
+  margin-top: calc(var(--u) * 1.8);
+  padding-top: calc(var(--u) * 1.7);
+  border-top: 1px solid #54605E;
+}
+
+.person-bio {
+  font-size: max(18px, calc(var(--u) * 1.46));
+  letter-spacing: -.012em;
+  line-height: 1.52;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.person-intro[data-size='large'] .person-bio {
+  font-size: max(20px, calc(var(--u) * 1.9));
+  letter-spacing: -.022em;
+  line-height: 1.42;
+}
+
+.person-intro[data-size='small'] .person-bio {
+  font-size: max(17px, calc(var(--u) * 1.25));
+}
+
+.person-bio.person-dim {
+  color: #B9C0BE;
+}
+
+.person-more {
+  display: none;
+  min-height: 44px;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.person-intro[data-cut] .person-more {
+  display: block;
+}
+
+.person-intro[data-cut] .person-more[aria-expanded='false'] {
+  margin-bottom: -8px;
+}
+
+.person-who:not([data-open]) .person-intro[data-cut] .person-bio {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+}
+
+.person-skills > p:not(.person-failed) {
+  font-size: max(18px, calc(var(--u) * 1.53));
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.person-failed {
+  color: #FFB3A1;
+  font-size: max(17px, calc(var(--u) * 1.25));
+}
+
+.person-failed button {
+  color: #F0F1EF;
+}
+
+.person-failed button[aria-disabled] {
+  cursor: progress;
+}
+
+/* ---------- their films ---------- */
+
+.person-films {
+  min-width: 0;
+  padding-top: calc(var(--top) + var(--lift));
+}
+
+.person-films-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  box-sizing: border-box;
+  height: var(--head);
+}
+
+.person-films-head h2 {
+  min-width: 0;
+  overflow: hidden;
+  font-size: max(24px, calc(var(--u) * 2.08));
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-films-head p {
+  flex: none;
+  color: #C3C9C7;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.person-shelf {
+  display: grid;
+  grid-template-rows: minmax(calc(var(--screen) - var(--top) - var(--lift) - var(--head)), auto);
+  grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--row), auto);
+  column-gap: var(--gap);
+}
+
+.person-shelf > li {
+  min-width: 0;
+}
+
+.person-shelf h3 {
+  font-size: clamp(19px, calc(var(--place) * .095), 24px);
+}
+
+.person-shelf h3[data-long] {
+  font-size: clamp(16px, calc(var(--place) * .08), 24px);
+}
+
+.person-shelf .mine-film-note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* Later rows, each in the middle of its own screen, or closer together when the posters are much lower than that */
+[data-columns='3'] .person-shelf > li:nth-child(n + 4),
+[data-columns='4'] .person-shelf > li:nth-child(n + 5) {
+  padding-top: max(20px, calc((var(--row) - var(--poster) - var(--words)) * .5));
+}
+
+[data-columns='3'] .person-shelf > li:nth-child(3n + 4),
+[data-columns='4'] .person-shelf > li:nth-child(4n + 5) {
+  scroll-snap-align: start;
+}
+
+/* One film */
+[data-columns='1'] .person-shelf > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  height: var(--poster);
+  padding: 0 0 calc(var(--u) * .7) calc(var(--poster) * 2 / 3 + var(--u) * 2.4);
+}
+
+[data-columns='1'] .person-shelf .mine-poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+[data-columns='1'] .person-shelf .mine-film-open:focus-visible {
+  outline-offset: 5px;
+}
+
+[data-columns='1'] .person-shelf h3 {
+  -webkit-line-clamp: 5;
+  margin: 0 0 calc(var(--u) * .4);
+  font-size: max(26px, calc(var(--u) * 2.9));
+  letter-spacing: -.04em;
+  line-height: 1.08;
+}
+
+[data-columns='1'] .person-shelf h3[data-long] {
+  font-size: max(20px, calc(var(--u) * 2.3));
+}
+
+[data-columns='1'] .person-shelf :is(.mine-film-status, .mine-film-note) {
+  font-size: max(17px, calc(var(--u) * 1.32));
+  line-height: 1.45;
+  white-space: normal;
+}
+
+/* No films, or they could not be loaded */
+.person-shelf.person-frames {
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+}
+
+.person-frames span {
+  box-sizing: border-box;
+  width: calc(var(--poster) * 2 / 3);
+  max-width: 100%;
+  aspect-ratio: 2 / 3;
+  border: 2px dashed #7C8785;
+  border-radius: 6px;
+  background: rgba(7, 8, 8, .35);
+}
+
+.person-nofilms {
+  margin-top: 18px;
+  color: #C3C9C7;
+  font-size: max(18px, calc(var(--u) * 1.25));
+  overflow-wrap: anywhere;
+}
+
+/* ---------- grey stand-ins while the profile loads ---------- */
+
+.person-face.mine-waiting {
+  background: #1B2120;
+}
+
+.person-line {
+  width: 80%;
+  height: 20px;
+  margin-bottom: 14px;
+}
+
+.person-id .person-line:last-child {
+  width: 100%;
+  height: 34px;
+  margin: 0;
+}
+
+.person-id .person-line:first-child {
+  width: 40%;
+}
+
+.person-films-head .person-line {
+  width: 260px;
+  height: 30px;
+  margin: 0;
+}
+
+/* ---------- wide windows ---------- */
+
+@media (min-aspect-ratio: 1001/1000) and (min-width: 641px) {
+  /* A very long name, place or list of skills needs a wider column */
+  [data-wordy] .person-grid {
+    --left: 40cqw;
+    --lift: 0px;
+  }
+}
+
+/* Smaller laptops: four films are two rows of two, and more than four are rows of three */
+@media (min-aspect-ratio: 1001/1000) and (min-width: 641px) and (max-width: 1199px) and (min-height: 481px) {
+  [data-columns='4'] .person-grid {
+    --c: 2;
+    --words: 150px;
+  }
+
+  [data-columns='4'][data-more] .person-grid {
+    --c: 3;
+  }
+
+  [data-columns='4']:not([data-more]) .person-shelf > li:nth-child(n + 3),
+  [data-columns='4'][data-more] .person-shelf > li:nth-child(n + 4) {
+    padding-top: max(20px, calc((var(--row) - var(--poster) - var(--words)) * .5));
+  }
+
+  [data-columns='4'][data-more] .person-shelf > li:nth-child(4n + 5) {
+    scroll-snap-align: none;
+  }
+
+  [data-columns='4']:not([data-more]) .person-shelf > li:nth-child(2n + 3),
+  [data-columns='4'][data-more] .person-shelf > li:nth-child(3n + 4) {
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- windows taller than wide: the person above the films ---------- */
+
+@media (max-aspect-ratio: 1/1) and (min-width: 641px) {
+  .person-page {
+    --u: min(1.5vw, calc(var(--screen) * .0115));
+  }
+
+  .person-grid {
+    --left: 0px;
+    --between: 0px;
+    --top: calc(var(--header-height) + 30px + var(--u));
+    --tall: calc(var(--screen) * .4);
+    --lift: 0px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-columns='1'] .person-grid {
+    --tall: calc(var(--screen) * .4);
+  }
+
+  /* From the second row on there are two rows to a screen */
+  [data-more] .person-grid {
+    --tall: min(calc(var(--screen) * .4), calc(var(--screen) * .48 - var(--words)));
+  }
+
+  .person-who {
+    --fewest-lines: 2;
+    position: static;
+    align-content: center;
+    min-height: calc(var(--screen) - var(--head) - var(--poster) - var(--words) - var(--below));
+    padding: var(--top) 0 calc(var(--u) * 2.6);
+  }
+
+  [data-columns='1'] .person-who {
+    min-height: calc(var(--screen) - var(--head) - var(--poster) - var(--screen) * .05);
+  }
+
+  .person-face {
+    grid-row: 1 / 3;
+  }
+
+  .person-say {
+    grid-column: 2;
+    margin-top: calc(var(--u) * .5);
+  }
+
+  .person-films {
+    padding-top: 0;
+  }
+
+  .person-shelf {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  [data-columns] .person-shelf > li:nth-child(n) {
+    padding-top: 0;
+    scroll-snap-align: none;
+  }
+
+  [data-more] .person-shelf {
+    grid-template-rows: minmax(calc(var(--poster) + var(--words) + var(--below)), auto);
+    grid-auto-rows: minmax(calc(var(--screen) / 2), auto);
+  }
+
+  [data-columns='3'] .person-shelf > li:nth-child(n + 4),
+  [data-columns='4'] .person-shelf > li:nth-child(n + 5) {
+    padding-top: max(10px, calc((var(--screen) / 2 - var(--poster) - var(--words)) * .5));
+  }
+
+  .person-page .mine-glow::after {
+    background: linear-gradient(180deg, rgba(7, 8, 8, .86) 30%, rgba(7, 8, 8, .5) 65%, #070808 97%);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (min-width: 641px) and (max-width: 760px) {
+  .person-screen .person-grid {
+    --tall: calc(var(--screen) * .3);
+  }
+
+  .person-screen[data-more] .person-grid {
+    --tall: min(calc(var(--screen) * .3), calc(var(--screen) * .48 - var(--words)));
+  }
+}
+
+/* ---------- phones: as long as it needs to be ---------- */
+
+@media (max-width: 640px) {
+  .person-page {
+    --u: 10px;
+  }
+
+  .person-screen {
+    min-height: 0;
+  }
+
+  .person-page .mine-glow::after {
+    background: linear-gradient(180deg, rgba(7, 8, 8, .84) 45%, rgba(7, 8, 8, .6) 75%, #070808 98%);
+  }
+
+  .person-bar {
+    top: calc(var(--header-height) - 6px);
+  }
+
+  .person-screen .person-grid {
+    --gap: 16px;
+    --head: auto;
+    display: block;
+  }
+
+  .person-who {
+    --fewest-lines: 8;
+    position: static;
+    column-gap: 16px;
+    min-height: 0;
+    padding: calc(var(--header-height) + 43px) 0 0;
+  }
+
+  .person-face {
+    width: 84px;
+    font-size: 38px;
+  }
+
+  .person-id h1 {
+    font-size: 36px;
+  }
+
+  .person-id h1[data-size='medium'] {
+    font-size: 27px;
+  }
+
+  .person-id h1[data-size='small'] {
+    font-size: 21px;
+  }
+
+  .person-say {
+    margin-top: 16px;
+    font-size: 19px;
+  }
+
+  .person-intro,
+  .person-skills {
+    margin-top: 20px;
+    padding-top: 20px;
+  }
+
+  .person-intro:is([data-size='large'], [data-size='normal'], [data-size='small']) .person-bio {
+    font-size: 19px;
+    letter-spacing: -.012em;
+    line-height: 1.52;
+  }
+
+  .person-skills > p:not(.person-failed) {
+    font-size: 20px;
+  }
+
+  .person-films {
+    padding: 46px 0 44px;
+  }
+
+  .person-films-head {
+    margin-bottom: 20px;
+  }
+
+  .person-films-head h2 {
+    font-size: 26px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .person-screen .person-shelf {
+    grid-template-rows: none;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: auto;
+    gap: 26px 16px;
+    font-size: 16px;
+  }
+
+  [data-columns] .person-shelf > li:nth-child(n) {
+    padding-top: 0;
+    scroll-snap-align: none;
+  }
+
+  .person-shelf .mine-film-open {
+    width: auto;
+  }
+
+  .person-screen .person-shelf h3 {
+    font-size: 19px;
+  }
+
+  .person-screen .person-shelf h3[data-long] {
+    font-size: 16px;
+  }
+
+  /* One film: the poster on the left, its words on the right */
+  [data-columns='1'] .person-shelf > li:nth-child(n) {
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: calc((100cqw - 16px) * .75);
+    padding: 0 0 6px calc(50% + 8px);
+  }
+
+  [data-columns='1'] .person-shelf .mine-poster {
+    width: calc(50% - 8px);
+  }
+
+  .person-screen[data-columns='1'] .person-shelf h3 {
+    margin: 0 0 4px;
+    font-size: 22px;
+  }
+
+  .person-screen[data-columns='1'] .person-shelf h3[data-long] {
+    font-size: 18px;
+  }
+
+  .person-frames span {
+    width: 100%;
+  }
+
+  .person-frames span:last-child {
+    display: none;
+  }
+
+  .person-films-head .person-line {
+    height: 28px;
+  }
+}
+
+/* ---------- phones held sideways, and very low windows: may be longer than the screen ---------- */
+
+@media (min-width: 641px) and (max-height: 480px) {
+  .person-page {
+    --u: 9px;
+  }
+
+  .person-screen .person-grid {
+    --tall: 200px;
+    --lift: 0px;
+  }
+
+  .person-who {
+    --fewest-lines: 6;
+    position: static;
+    min-height: 0;
+    padding-bottom: 28px;
+  }
+
+  .person-screen .person-shelf {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    row-gap: 14px;
+  }
+
+  [data-columns='3'] .person-shelf > li:nth-child(n),
+  [data-columns='4'] .person-shelf > li:nth-child(n) {
+    padding-top: 0;
+  }
+
+  .person-films {
+    padding-bottom: 24px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 960px) and (max-height: 480px) {
+  [data-columns='4'] .person-grid {
+    --c: 2;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 760px) and (max-height: 480px) {
+  .person-screen .person-grid {
+    --left: 0px;
+    --between: 0px;
+    --tall: 230px;
+    display: block;
+  }
+
+  .person-films {
+    padding-top: 12px;
+  }
+}

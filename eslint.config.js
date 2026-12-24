@@ -4,6 +4,17 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+/** Tells ESLint that <Name> uses the variable Name. Without it, components that nobody uses would not be noticed. */
+const jsxUsesVars = {
+  create: (context) => ({
+    JSXOpeningElement(node) {
+      let { name } = node
+      while (name.object) name = name.object
+      if (name.type === 'JSXIdentifier') context.sourceCode.markVariableAsUsed(name.name, node)
+    },
+  }),
+}
+
 export default defineConfig([
   globalIgnores(['dist']),
   {
@@ -22,10 +33,10 @@ export default defineConfig([
         sourceType: 'module',
       },
     },
+    plugins: { local: { rules: { 'jsx-uses-vars': jsxUsesVars } } },
     rules: {
-      // Core ESLint no-unused-vars does not recognize JSX member expressions (<motion.div>)
-      // without eslint-plugin-react. Allow 'motion' alongside standard PascalCase components.
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]|motion$' }],
+      'local/jsx-uses-vars': 'error',
+      'no-unused-vars': 'error',
 
       // eslint-plugin-react-hooks v7 includes React Compiler rules in its flat recommended preset.
       // FrameWork uses standard React 19 without babel-plugin-react-compiler (@vitejs/plugin-react).

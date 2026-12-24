@@ -1,0 +1,328 @@
+/*
+ * Marketplace, until it opens. Each of its two parts fills one screen, so sizes follow the window height (--screen) as
+ * well as its width.
+ */
+
+.market {
+  --screen: 100vh;
+}
+
+@supports (height: 100svh) {
+  .market {
+    --screen: 100svh;
+  }
+}
+
+.market :is(h1, h2, h3) {
+  font-weight: 600;
+}
+
+/* ---------- opening ---------- */
+
+.market-hero {
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--screen);
+  padding: max(var(--header-height) + 8px, var(--screen) * .16) var(--side) 28px;
+  overflow: clip;
+  scroll-snap-align: start;
+}
+
+.market-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 50%;
+}
+
+.market-hero picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(7, 8, 8, .72), rgba(7, 8, 8, .45) 34%, rgba(7, 8, 8, 0) 56%),
+    linear-gradient(0deg, #070808, rgba(7, 8, 8, 0) 16%);
+}
+
+.market-words {
+  position: relative;
+}
+
+.market-soon {
+  color: #F4CB8E;
+  font-size: max(19px, min(1.53vw, var(--screen) * .0275, 34px));
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.45;
+}
+
+.market h1 {
+  margin: .13em 0 .26em;
+  font-size: min(6.4vw, var(--screen) * .115, 145px);
+  letter-spacing: -.055em;
+  line-height: .98;
+}
+
+.market-lead {
+  max-width: min(20.5em, 34vw); /* ends before the camera */
+  color: #DDE1DF;
+  font-size: max(18px, min(1.46vw, var(--screen) * .0263, 32px));
+  letter-spacing: -.012em;
+  line-height: 1.5;
+}
+
+.market-hero .site-button {
+  min-height: 56px;
+  margin-top: calc(var(--screen) * .0375);
+  padding: 0 30px;
+  font-size: 18px;
+}
+
+/* ---------- what there will be: six kinds of gear in one picture, each with its words below it ---------- */
+
+.market-rent {
+  --heading: min(3.9vw, var(--screen) * .07, 88px);
+  --scene: min(100vw, var(--screen) * 3.5 - 540px); /* the picture's width; less than the window's only when that is very low */
+  --least: calc(var(--scene) * .21 + var(--heading) * 1.35); /* the gear with the heading over it */
+  display: grid;
+  /* The upper half of the picture has only beams of light, so as much of that is cut off as the window needs */
+  grid-template: minmax(var(--least), calc(var(--scene) * .375)) auto / minmax(0, 1fr);
+  align-content: center;
+  box-sizing: border-box;
+  height: var(--screen);
+  padding: calc(var(--screen) * .0875) 0 calc(var(--screen) * .07);
+  overflow: clip;
+  scroll-snap-align: start;
+}
+
+.market-rent h2 {
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-self: start;
+  padding: 0 var(--side);
+  font-size: var(--heading);
+  letter-spacing: -.045em;
+  line-height: 1.04;
+}
+
+.market-row {
+  --edge: min(100vw - var(--scene), 90px);
+  grid-area: 1 / 1;
+  position: relative;
+  justify-self: center;
+  width: var(--scene);
+  overflow: hidden;
+}
+
+.market-row img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.market-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #070808, rgba(7, 8, 8, 0) 26%, rgba(7, 8, 8, 0) 88%, #070808),
+    linear-gradient(90deg, #070808, rgba(7, 8, 8, 0) var(--edge)),
+    linear-gradient(270deg, #070808, rgba(7, 8, 8, 0) var(--edge));
+}
+
+.market-kinds {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-self: center;
+  box-sizing: border-box;
+  width: var(--scene);
+  padding: 14px calc(var(--scene) * .0555) 0;
+}
+
+.market-kinds li {
+  padding: 0 min(6px, 4%);
+  text-align: center;
+}
+
+.market-kinds h3 {
+  font-size: clamp(17px, var(--scene) * .0153, 36px);
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+.market-kinds p {
+  margin-top: 7px;
+  color: #C3C9C7;
+  font-size: clamp(16px, var(--scene) * .0111, 26px);
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+.market-picture {
+  display: none;
+}
+
+/* ---------- very low windows, and phones held sideways: the second part may be longer than the screen ---------- */
+
+@media (max-height: 560px) {
+  .market-rent {
+    grid-template-rows: var(--least) auto;
+    height: auto;
+    min-height: var(--screen);
+  }
+}
+
+@media (max-height: 480px) {
+  .market-hero {
+    padding-top: max(var(--header-height), var(--screen) * .16);
+    padding-bottom: 20px;
+  }
+
+  .market-hero .site-button {
+    min-height: 48px;
+  }
+}
+
+@media (max-height: 340px) {
+  .market-lead {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+}
+
+/* ---------- tall windows and phones: the words at the bottom, over the reflections in the picture ---------- */
+
+@media (max-aspect-ratio: 9/10) {
+  .market-hero {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--side) calc(var(--screen) * .045);
+  }
+
+  .market-hero picture {
+    position: relative;
+    flex: 1 1 0;
+    margin: 0 calc(var(--side) * -1) calc(var(--screen) * -.15);
+  }
+
+  .market-hero img {
+    object-position: 60% 100%;
+  }
+
+  .market-hero picture::after {
+    background: linear-gradient(180deg, rgba(7, 8, 8, .45), rgba(7, 8, 8, 0) 19%, rgba(7, 8, 8, 0) 53%, #070808 97%);
+  }
+
+  .market h1 {
+    font-size: min(13.8vw, 110px);
+  }
+
+  .market-lead {
+    max-width: 20.5em;
+    font-size: clamp(18px, 2.4vw, 26px);
+    line-height: 1.45;
+  }
+
+  .market-hero .site-button {
+    margin-top: 22px;
+  }
+}
+
+/* ---------- about as tall as wide, or taller, and phones: each kind of gear with its own picture ---------- */
+
+@media (max-aspect-ratio: 9/10), (max-aspect-ratio: 102/100) and (min-height: 900px), (max-width: 640px) {
+  .market-rent {
+    --heading: clamp(36px, 6.2vw, 72px);
+    --gap: clamp(14px, 2.2vw, 28px);
+    --below: clamp(20px, var(--screen) * .025, 34px); /* between the two rows */
+    grid-template: auto 1fr / minmax(0, 1fr);
+    gap: calc(var(--heading) * .55);
+    align-content: normal;
+    height: auto;
+    min-height: var(--screen);
+    padding: calc(var(--screen) * .055) var(--side);
+  }
+
+  .market-rent h2 {
+    padding: 0;
+  }
+
+  .market-row {
+    display: none;
+  }
+
+  /* Every kind takes three rows, picture, name and text, so that these line up with the kinds beside it */
+  .market-kinds {
+    grid-template: repeat(2, minmax(calc((100vw - 2 * var(--side) - 2 * var(--gap)) * .33 + 13px), 1fr) auto auto) / repeat(3, minmax(0, 1fr));
+    column-gap: var(--gap);
+    width: 100%;
+    margin-bottom: calc(var(--below) * -1); /* what the last texts keep below them */
+    padding: 0;
+  }
+
+  .market-kinds li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    padding: 0;
+    text-align: left;
+  }
+
+  .market-kinds h3 {
+    font-size: clamp(20px, 2.4vw, 28px);
+  }
+
+  .market-kinds p {
+    margin: 4px 0 var(--below);
+    font-size: clamp(16px, 1.8vw, 21px);
+    line-height: 1.38;
+  }
+
+  /* One sixth of the picture: --x says which. Not wider than tall, or the gear next to it would show. */
+  .market-picture {
+    display: block;
+    margin-bottom: 13px;
+    border-radius: 5px;
+    background: url('/images/stills/gear-row.webp') var(--x) 78% / 649% auto no-repeat #0C1516;
+  }
+}
+
+@media (max-width: 640px) {
+  .market-rent {
+    --below: 30px;
+    min-height: 0;
+    padding: 44px var(--side) 46px;
+    gap: 24px;
+  }
+
+  .market-rent h2 {
+    text-wrap: balance;
+  }
+
+  .market-kinds {
+    grid-template-rows: none;
+  }
+
+  .market-picture {
+    aspect-ratio: 168 / 218;
+  }
+}
+
+@media (max-width: 640px) and (max-aspect-ratio: 9/10) {
+  .market-hero picture {
+    margin-bottom: calc(var(--screen) * -.195);
+  }
+
+  .market-hero .site-button {
+    width: 100%;
+  }
+
+  .market-kinds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,1671 @@
+/*
+ * The project page for visitors. Four sections, each exactly one screen: the poster, the story, the roles,
+ * and the script beside the team. --screen is the window height; sizes that depend on height use it.
+ */
+
+.project-page {
+  --screen: 100vh;
+}
+
+@supports (height: 100svh) {
+  .project-page {
+    --screen: 100svh;
+  }
+}
+
+.project-hero,
+.project-about,
+.project-roles,
+.project-last {
+  box-sizing: border-box;
+  min-height: var(--screen);
+  scroll-snap-align: start;
+}
+
+.project-page .site-footer {
+  border-top: 1px solid #1F2827;
+  scroll-snap-align: end;
+}
+
+.project-page h2:focus,
+.project-row:focus {
+  outline: none;
+}
+
+.project-heading {
+  font-size: min(5vw, calc(var(--screen) * .078), 68px);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.05;
+}
+
+.project-dim {
+  color: #B9C0BE;
+}
+
+/* A person's round picture */
+.project-face {
+  flex: none;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #31605B;
+  color: #F0F1EF;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.project-face--gold {
+  background: #E5AE63;
+  color: #070808;
+}
+
+.project-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- 1: the poster ---------- */
+
+.project-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: var(--screen);
+  padding-top: var(--header-height);
+  overflow: clip;
+}
+
+.project-glow {
+  position: absolute;
+  inset: -90px;
+  overflow: hidden;
+  background: #17302F;
+}
+
+.project-glow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(64px) saturate(1.25);
+}
+
+.project-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7, 8, 8, .5), rgba(7, 8, 8, .2) 40%, rgba(7, 8, 8, .94) 92%),
+    linear-gradient(90deg, rgba(7, 8, 8, .84), rgba(7, 8, 8, .7) 48%, rgba(7, 8, 8, .2));
+}
+
+.project-lead {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(28px, 5vw, 96px);
+  box-sizing: border-box;
+  min-height: 0;
+  padding: calc(var(--screen) * .012) var(--side) calc(var(--screen) * .05);
+}
+
+.project-poster {
+  align-self: center;
+  height: calc(min(calc(var(--screen) * .938 - var(--header-height)), 63vw) * max(.8, var(--fit, 1)));
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #1B2120;
+}
+
+.project-poster--none {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  padding: 7%;
+  overflow: hidden;
+  background: #24504B;
+}
+
+.project-poster--none span {
+  min-width: 0;
+  font-size: clamp(20px, 2.6vw, 38px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.project-say {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.project-crumb {
+  max-width: 100%;
+}
+
+.project-crumb ol {
+  display: flex;
+  gap: 10px;
+  color: #D3D7D6;
+  font-size: 16px;
+  line-height: 32px;
+  white-space: nowrap;
+}
+
+.project-crumb li + li::before {
+  content: '/' / '';
+  margin-right: 10px;
+}
+
+.project-crumb li:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-crumb a {
+  color: #F0F1EF;
+  text-decoration: underline;
+  text-decoration-color: #8B9291;
+  text-underline-offset: 4px;
+}
+
+.project-crumb a:hover {
+  text-decoration-color: currentColor;
+}
+
+.project-middle {
+  max-width: 100%;
+  margin: auto 0;
+}
+
+.project-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #F0F1EF;
+  font-weight: 500;
+}
+
+.project-status::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.project-status[data-status='Open'] {
+  color: #8CC7C0;
+}
+
+.project-status[data-status='In Production'] {
+  color: #E5AE63;
+}
+
+.project-status[data-status='Closed'] {
+  color: #F0A795;
+}
+
+/* --fit is 1; ProjectHero.jsx lowers it when a very long title or long facts would not fit the screen */
+.project-hero h1 {
+  --title: min(7.6vw, calc(var(--screen) * .15), 150px);
+  margin-top: .12em;
+  font-size: max(18px, calc(var(--title) * var(--fit, 1)));
+  font-weight: 600;
+  letter-spacing: -.05em;
+  line-height: .98;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.project-hero h1[data-size='long'] {
+  --title: min(5.2vw, calc(var(--screen) * .1), 96px);
+}
+
+.project-hero h1[data-size='longest'] {
+  --title: min(3.8vw, calc(var(--screen) * .068), 66px);
+  letter-spacing: -.035em;
+  line-height: 1.04;
+}
+
+.project-logline {
+  max-width: 27em;
+  margin-top: calc(var(--screen) * .026 * var(--fit, 1));
+  color: #E4E7E5;
+  font-size: max(16px, calc(clamp(18px, calc(var(--screen) * .029), 26px) * var(--fit, 1)));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.project-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(14px * var(--fit, 1)) clamp(24px, 3.2vw, 60px);
+  margin-top: calc(var(--screen) * .04 * var(--fit, 1));
+}
+
+.project-facts dt,
+.project-details dt {
+  color: #B9C0BE;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.project-facts dd {
+  font-size: max(16px, calc(clamp(17px, calc(var(--screen) * .025), 21px) * var(--fit, 1)));
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: calc(var(--screen) * .046);
+}
+
+.project-hero .project-actions {
+  margin-top: calc(var(--screen) * .046 * var(--fit, 1));
+}
+
+.project-by {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  line-height: 44px;
+  white-space: nowrap;
+}
+
+.project-by-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-by:hover .project-by-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- 2: the story and the details ---------- */
+
+.project-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(290px, 1fr);
+  gap: clamp(36px, 7vw, 130px);
+  align-items: start;
+  padding: calc(var(--screen) * .1) var(--side) calc(var(--screen) * .06);
+}
+
+.project-about .project-heading {
+  margin-bottom: calc(var(--screen) * .045);
+}
+
+.project-tale {
+  max-width: 44em;
+  color: #E4E7E5;
+  font-size: clamp(16px, calc(var(--screen) * .0235), 21px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.project-tale p {
+  white-space: pre-line;
+}
+
+.project-tale p + p {
+  margin-top: .7em;
+}
+
+/* ProjectStory.jsx picks the largest size that fits the screen */
+.project-story[data-size='fair'] .project-tale {
+  font-size: clamp(16px, calc(var(--screen) * .0275), 25px);
+}
+
+.project-story[data-size='brief'] .project-tale {
+  max-width: 32em;
+  font-size: clamp(18px, calc(var(--screen) * .033), 30px);
+  line-height: 1.46;
+}
+
+.project-story[data-size='small'] .project-tale {
+  font-size: clamp(16px, calc(var(--screen) * .0205), 19px);
+  line-height: 1.5;
+}
+
+.project-more {
+  display: none;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.project-story[data-cut] .project-more {
+  display: block;
+}
+
+.project-story[data-cut]:not([data-open]) .project-tale {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+}
+
+.project-about h3 {
+  padding: calc(var(--screen) * .033) 0 16px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.project-details {
+  border-top: 1px solid #3A4443;
+}
+
+.project-details > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-sizing: border-box;
+  min-height: min(calc(var(--screen) * .087), 76px);
+  padding: 8px 0;
+  border-bottom: 1px solid #2A3433;
+}
+
+.project-details dt {
+  flex: none;
+}
+
+.project-details dd {
+  min-width: 0;
+  font-size: clamp(16px, calc(var(--screen) * .0235), 19px);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.project-tags li {
+  padding: 3px 12px;
+  border-radius: 4px;
+  background: #1F2827;
+}
+
+/* ---------- 3: the roles ---------- */
+
+.project-roles {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--screen) * .1) var(--side) calc(var(--screen) * .06);
+  background: #17302F;
+}
+
+.project-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: calc(var(--screen) * .045);
+}
+
+.project-bar p {
+  color: #D9E3E1;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.project-noroles {
+  color: #D9E3E1;
+  font-size: 20px;
+}
+
+.project-rows {
+  display: grid;
+  flex: 0 1 auto;
+  grid-auto-rows: 1fr;
+  border-top: 1px solid #4F7F7A;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 32px;
+  box-sizing: border-box;
+  min-height: clamp(78px, calc(var(--screen) * .2), 230px);
+  padding: 12px 0;
+  border-bottom: 1px solid #35605B;
+}
+
+.project-row h3 {
+  font-size: clamp(20px, calc(var(--screen) * .04), 32px);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.project-row-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 24px;
+  color: #D9E3E1;
+}
+
+.project-slots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.project-slots i {
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #E5AE63;
+  border-radius: 50%;
+}
+
+.project-slots i.is-filled {
+  background: #E5AE63;
+}
+
+.project-row-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 132px;
+}
+
+.project-row-end .site-button {
+  min-width: 132px;
+}
+
+.project-row-note {
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.project-row-note.is-mine {
+  color: #F4CB8E;
+}
+
+.project-row.is-faded :is(h3, .project-row-facts, .project-row-note) {
+  color: #A9BBB7;
+}
+
+.project-page [aria-disabled='true'] {
+  cursor: default;
+  opacity: .65;
+}
+
+/* Room for the widest pair of buttons in every row, so that the facts line up from row to row */
+@media (min-width: 1100px) {
+  .project-rows:not([data-layout='columns']) .project-row {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(290px, auto);
+  }
+}
+
+.project-rows[data-layout='four'] .project-row {
+  min-height: clamp(78px, calc(var(--screen) * .155), 180px);
+}
+
+.project-rows[data-layout='columns'] {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: auto;
+  column-gap: clamp(32px, 5vw, 90px);
+}
+
+.project-rows[data-layout='columns'] .project-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: clamp(88px, calc(var(--screen) * .17), 150px);
+}
+
+.project-rows[data-layout='columns'] h3 {
+  align-self: end;
+  font-size: clamp(19px, calc(var(--screen) * .031), 25px);
+}
+
+.project-rows[data-layout='columns'] .project-row-facts {
+  grid-column: 1;
+  align-self: start;
+}
+
+.project-rows[data-layout='columns'] .project-row-end {
+  flex-direction: column;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+/* ---------- 4: the script and the team ---------- */
+
+.project-last {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.project-script,
+.project-team {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: calc(var(--screen) * .1) var(--side) calc(var(--screen) * .07);
+}
+
+.project-script {
+  background: #5E1710;
+}
+
+.project-team {
+  background: #111716;
+}
+
+.project-script-drawing {
+  flex: 1 1 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: calc(var(--screen) * .46);
+  margin-bottom: calc(var(--screen) * .035);
+}
+
+.project-script-text {
+  flex: 0 1 auto;
+  margin-top: auto;
+}
+
+.project-script-text p {
+  max-width: 24em;
+  margin-top: 14px;
+  color: #F3DEDA;
+  font-size: 19px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.project-script .project-actions {
+  margin-top: 26px;
+}
+
+.project-script .site-button--line {
+  border-color: #B98A82;
+}
+
+.project-script .site-button--line:hover {
+  border-color: #F0F1EF;
+}
+
+.project-team .project-bar {
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.project-people {
+  width: 100%;
+  border-top: 1px solid #3A4443;
+}
+
+.project-people a {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+  min-height: clamp(76px, calc(var(--screen) * .125), 112px);
+  padding: 10px 0;
+  border-bottom: 1px solid #2A3433;
+}
+
+.project-people .project-face {
+  width: 54px;
+  height: 54px;
+  font-size: 22px;
+}
+
+.project-person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-person strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+
+.project-people a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.project-person > span {
+  display: block;
+  color: #B9C0BE;
+  line-height: 1.4;
+}
+
+/* A large crew, which only its own members see */
+.project-last[data-people='many'] .project-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  column-gap: 28px;
+}
+
+.project-last[data-people='many'] .project-people a {
+  height: 100%;
+  min-height: 68px;
+  gap: 14px;
+  padding: 6px 0;
+}
+
+.project-last[data-people='many'] .project-face {
+  width: 40px;
+  height: 40px;
+  font-size: 17px;
+}
+
+.project-last[data-people='many'] .project-person {
+  font-size: 16px;
+}
+
+.project-last[data-people='many'] .project-person strong {
+  font-size: 18px;
+}
+
+.project-team-retry {
+  margin-top: 24px;
+}
+
+/* ---------- applying, and reading the script ---------- */
+
+.project-apply h2 {
+  padding-right: 52px;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.project-apply h2 + p {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.project-apply label {
+  display: block;
+  margin: 24px 0 8px;
+  font-weight: 500;
+}
+
+.project-apply textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 170px;
+  padding: 14px 16px;
+  border: 1px solid #8B9291;
+  border-radius: 4px;
+  background: #101514;
+  color: #F0F1EF;
+  font-size: 17px;
+  line-height: 1.45;
+  resize: none;
+}
+
+.project-apply textarea:focus-visible {
+  outline-offset: 0;
+}
+
+.project-apply textarea::placeholder {
+  color: #B4BABA;
+  opacity: 1;
+}
+
+.project-apply-under {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 8px 0 22px;
+  color: #B9C0BE;
+  font-size: 16px;
+}
+
+.project-apply-under [role='alert'] {
+  color: #F0A795;
+}
+
+.project-apply .site-button {
+  width: 100%;
+}
+
+/* ---------- loading, and messages in place of the project ---------- */
+
+.project-waiting,
+.project-waiting-lines > * {
+  border-radius: 4px;
+  background: #131918;
+  animation: project-waiting 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes project-waiting {
+  to {
+    background: #1F2827;
+  }
+}
+
+.project-waiting-lines {
+  width: 100%;
+}
+
+.project-waiting-lines > * {
+  display: block;
+  width: 22%;
+  height: 24px;
+}
+
+.project-waiting-lines > :nth-child(2) {
+  width: 84%;
+  height: calc(var(--screen) * .14);
+  margin-top: 18px;
+}
+
+.project-waiting-lines > :nth-child(3) {
+  width: 60%;
+  height: 28px;
+  margin-top: 26px;
+}
+
+.project-waiting-lines > :nth-child(4) {
+  width: 44%;
+  height: 50px;
+  margin-top: 34px;
+}
+
+.project-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(var(--screen) - var(--footer-height));
+  padding: calc(var(--header-height) + 24px) var(--side) 24px;
+  text-align: center;
+}
+
+.project-message p {
+  max-width: 28em;
+  margin: 18px auto 28px;
+  color: #D3D7D6;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+/* ---------- tablets held upright ---------- */
+
+@media (max-width: 1099px) and (max-aspect-ratio: 1/1) and (min-width: 641px) {
+  .project-page {
+    --gap: calc(var(--screen) * .03);
+  }
+
+  .project-heading {
+    font-size: min(7vw, 52px);
+  }
+
+  .project-lead {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--gap);
+  }
+
+  .project-poster {
+    grid-row: 2;
+    align-self: auto;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .project-say {
+    width: 100%;
+  }
+
+  .project-middle {
+    margin: 14px 0 0;
+  }
+
+  .project-hero h1 {
+    --title: min(10vw, 92px);
+  }
+
+  .project-hero h1[data-size='long'] {
+    --title: min(7vw, 64px);
+  }
+
+  .project-hero h1[data-size='longest'] {
+    --title: min(5vw, 46px);
+  }
+
+  .project-logline {
+    margin-top: 12px;
+  }
+
+  .project-facts {
+    margin-top: 20px;
+  }
+
+  .project-hero .project-actions {
+    margin-top: 22px;
+  }
+
+  .project-by {
+    position: absolute;
+    top: calc(var(--screen) * .012);
+    right: var(--side);
+    max-width: 45%;
+    line-height: 36px;
+  }
+
+  .project-crumb {
+    max-width: calc(55% - 60px);
+  }
+
+  .project-about {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 22px;
+    padding-top: 36px;
+    padding-bottom: 36px;
+  }
+
+  .project-about .project-heading {
+    margin-bottom: 20px;
+  }
+
+  .project-tale,
+  .project-story[data-size='fair'] .project-tale {
+    font-size: 18px;
+  }
+
+  .project-story[data-size='small'] .project-tale {
+    font-size: 16px;
+  }
+
+  .project-story[data-size='brief'] .project-tale {
+    font-size: clamp(20px, calc(var(--screen) * .025), 26px);
+  }
+
+  .project-about h3 {
+    padding-top: 0;
+  }
+
+  .project-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 36px;
+  }
+
+  .project-details > div {
+    min-height: 60px;
+  }
+
+  .project-details dd {
+    font-size: 17px;
+  }
+
+  .project-roles {
+    padding-top: calc(var(--screen) * .06);
+    padding-bottom: calc(var(--screen) * .04);
+  }
+
+  .project-roles .project-bar {
+    margin-bottom: calc(var(--screen) * .03);
+  }
+
+  .project-rows[data-layout='columns'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-rows[data-layout='columns'] .project-row {
+    min-height: calc(var(--screen) * .098);
+  }
+
+  .project-rows[data-layout='columns'] .project-row-end {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .project-last {
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-script,
+  .project-team {
+    min-height: calc(var(--screen) * .4);
+    padding-top: 36px;
+    padding-bottom: 32px;
+  }
+
+  .project-script-drawing {
+    max-height: calc(var(--screen) * .2);
+  }
+
+  .project-last[data-people='some'] .project-people {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+  }
+
+  .project-last[data-people='some'] .project-people a {
+    height: 100%;
+    min-height: 68px;
+    gap: 14px;
+    padding: 6px 0;
+  }
+
+  .project-last[data-people='some'] .project-face {
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+  }
+
+  .project-last[data-people='some'] .project-person strong {
+    font-size: 19px;
+  }
+
+  .project-last[data-people='some'] .project-person > span {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1099px) and (max-aspect-ratio: 1/1) and (min-width: 641px) and (max-height: 900px) {
+  .project-script,
+  .project-team {
+    padding-top: 26px;
+    padding-bottom: 20px;
+  }
+
+  .project-script-text p {
+    margin-top: 8px;
+    font-size: 17px;
+  }
+
+  .project-script .project-actions {
+    margin-top: 16px;
+  }
+
+  .project-team .project-bar {
+    margin-bottom: 14px;
+  }
+}
+
+/* ---------- narrow tablets and windows: the facts of a role go under its name ---------- */
+
+@media (min-width: 641px) and (max-width: 899px) {
+  .project-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+
+  .project-row h3 {
+    align-self: end;
+    font-size: clamp(19px, calc(var(--screen) * .028), 26px);
+  }
+
+  .project-row-facts {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .project-row-end {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+}
+
+/* ---------- tablets held sideways, small laptops ---------- */
+
+@media (max-width: 1099px) and (min-aspect-ratio: 1/1) and (min-width: 641px) {
+  .project-row {
+    column-gap: 20px;
+  }
+
+  .project-row-facts {
+    font-size: 16px;
+  }
+
+  .project-script,
+  .project-team {
+    padding-right: min(var(--side), 44px);
+    padding-left: min(var(--side), 44px);
+  }
+}
+
+/* ---------- low windows ---------- */
+
+@media (min-width: 641px) and (max-height: 700px) {
+  .project-facts {
+    margin-top: calc(var(--screen) * .032);
+  }
+
+  .project-hero .project-actions {
+    margin-top: calc(var(--screen) * .038);
+  }
+
+  .project-about,
+  .project-roles {
+    padding-top: calc(var(--screen) * .075);
+    padding-bottom: calc(var(--screen) * .04);
+  }
+
+  .project-about .project-heading,
+  .project-roles .project-bar {
+    margin-bottom: calc(var(--screen) * .034);
+  }
+
+  .project-about h3 {
+    padding-top: calc(var(--screen) * .022);
+    padding-bottom: 10px;
+  }
+
+  .project-script,
+  .project-team {
+    padding-top: calc(var(--screen) * .075);
+  }
+
+  .project-script-drawing {
+    max-height: calc(var(--screen) * .38);
+  }
+}
+
+@media (min-width: 641px) and (max-height: 740px) and (min-aspect-ratio: 1/1) {
+  .project-last[data-people='some'] .project-people a {
+    min-height: 56px;
+    gap: 16px;
+    padding: 5px 0;
+  }
+
+  .project-last[data-people='some'] .project-people .project-face {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
+
+  .project-last[data-people='some'] .project-person strong {
+    font-size: 18px;
+  }
+
+  .project-last[data-people='some'] .project-person > span {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 640px) {
+  .project-heading {
+    font-size: min(9.6vw, calc(var(--screen) * .06), 42px);
+  }
+
+  .project-glow::after {
+    background: linear-gradient(180deg, rgba(7, 8, 8, .35), rgba(7, 8, 8, .3) 34%, rgba(7, 8, 8, .9) 74%, #070808);
+  }
+
+  .project-lead {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding-top: 4px;
+    padding-bottom: 16px;
+  }
+
+  .project-poster {
+    order: -1;
+    flex: 1 1 0;
+    align-self: center;
+    max-width: 100%;
+    max-height: calc((100vw - 2 * var(--side)) * 1.5);
+    height: auto;
+    min-height: 0;
+  }
+
+  .project-poster--none span {
+    font-size: 24px;
+  }
+
+  .project-say {
+    flex: none;
+    width: 100%;
+  }
+
+  .project-crumb {
+    display: none;
+  }
+
+  .project-middle {
+    width: 100%;
+    margin: 0;
+  }
+
+  .project-status {
+    font-size: 16px;
+  }
+
+  .project-hero h1 {
+    --title: min(12.4vw, calc(var(--screen) * .082), 60px);
+  }
+
+  .project-hero h1[data-size='long'] {
+    --title: min(9vw, calc(var(--screen) * .056), 42px);
+  }
+
+  .project-hero h1[data-size='longest'] {
+    --title: min(6.6vw, calc(var(--screen) * .04), 28px);
+  }
+
+  .project-logline {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .project-facts {
+    gap: 4px 22px;
+    margin-top: 10px;
+  }
+
+  /* The values speak for themselves; screen readers still hear the labels */
+  .project-facts dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .project-facts dd {
+    font-size: 16px;
+  }
+
+  .project-hero .project-actions {
+    flex-wrap: nowrap;
+    margin-top: 14px;
+  }
+
+  .project-hero .project-actions .site-button {
+    flex: 1 1 auto;
+    padding: 0 12px;
+  }
+
+  .project-by {
+    margin-top: 6px;
+    font-size: 16px;
+    line-height: 40px;
+  }
+
+  .project-by .project-face {
+    width: 30px;
+    height: 30px;
+  }
+
+  .project-about {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+    padding-top: 26px;
+    padding-bottom: 22px;
+  }
+
+  .project-about .project-heading {
+    margin-bottom: 12px;
+  }
+
+  .project-tale,
+  .project-story[data-size] .project-tale {
+    font-size: 17px;
+    line-height: 1.48;
+  }
+
+  /* A short glimpse runs on as one paragraph */
+  .project-story[data-cut]:not([data-open]) .project-tale p {
+    display: inline;
+    white-space: normal;
+  }
+
+  .project-story[data-cut]:not([data-open]) .project-tale p + p::before {
+    content: ' ';
+  }
+
+  /* The list explains itself; the title stays for screen readers */
+  .project-about h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .project-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    margin-top: 8px;
+  }
+
+  .project-details > div {
+    display: block;
+    min-height: 0;
+    padding: 7px 0 8px;
+  }
+
+  .project-details .is-wide {
+    grid-column: 1 / -1;
+  }
+
+  .project-details dt {
+    font-size: 15px;
+  }
+
+  .project-details dd {
+    font-size: 16px;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .project-tags {
+    justify-content: flex-start;
+  }
+
+  .project-roles {
+    padding-top: 30px;
+    padding-bottom: 24px;
+  }
+
+  .project-bar {
+    flex-wrap: wrap;
+  }
+
+  .project-bar p {
+    font-size: 17px;
+  }
+
+  .project-roles .project-bar {
+    margin-bottom: 16px;
+  }
+
+  .project-row,
+  .project-rows[data-layout='columns'] .project-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 14px;
+    min-height: clamp(74px, calc(var(--screen) * .2), 180px);
+    padding: 10px 0;
+  }
+
+  .project-rows[data-layout] .project-row h3,
+  .project-row h3 {
+    align-self: end;
+    font-size: 19px;
+  }
+
+  .project-row-facts {
+    grid-column: 1;
+    align-self: start;
+    gap: 0 14px;
+    font-size: 16px;
+  }
+
+  .project-row-end {
+    flex-direction: column;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .project-row-end .site-button {
+    min-width: 88px;
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+
+  .project-row-note {
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .project-rows .project-row.is-asking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-rows .is-asking .project-row-end {
+    flex-direction: row;
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .project-rows .is-asking .site-button {
+    flex: 1;
+  }
+
+  .project-roles:has([data-layout='columns']) {
+    padding-top: 22px;
+    padding-bottom: 14px;
+  }
+
+  .project-roles:has([data-layout='columns']) .project-bar {
+    margin-bottom: 8px;
+  }
+
+  .project-rows[data-layout='columns'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .project-rows[data-layout='columns'] .project-row {
+    min-height: clamp(60px, calc(var(--screen) * .088), 90px);
+    padding: 6px 0;
+  }
+
+  .project-rows[data-layout='columns'] .site-button {
+    min-height: 44px;
+  }
+
+  .project-last {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-script,
+  .project-team {
+    padding-top: 26px;
+    padding-bottom: 24px;
+  }
+
+  .project-script-drawing {
+    flex: none;
+    height: calc(var(--screen) * .15);
+    margin-bottom: 12px;
+  }
+
+  .project-script-text {
+    width: 100%;
+  }
+
+  .project-script-text p {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .project-script .project-actions {
+    margin-top: 16px;
+  }
+
+  .project-script .project-actions .site-button {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 16px;
+  }
+
+  .project-team .project-bar {
+    margin-bottom: 12px;
+  }
+
+  .project-people a {
+    gap: 14px;
+    min-height: 68px;
+    padding: 8px 0;
+  }
+
+  .project-people .project-face {
+    width: 46px;
+    height: 46px;
+    font-size: 19px;
+  }
+
+  .project-person strong {
+    font-size: 19px;
+  }
+
+  .project-person > span {
+    font-size: 16px;
+  }
+
+  .project-last[data-people] .project-script-drawing {
+    display: none;
+  }
+
+  .project-last[data-people] :is(.project-script, .project-team) {
+    padding-top: 20px;
+    padding-bottom: 14px;
+  }
+
+  .project-last[data-people='some'] .project-people a {
+    min-height: 58px;
+    padding: 4px 0;
+  }
+
+  .project-apply h2 {
+    font-size: 27px;
+  }
+
+  .project-apply label {
+    margin-top: 16px;
+  }
+
+  .project-apply textarea {
+    height: min(170px, calc(var(--screen) * .24));
+  }
+
+  .project-apply-under {
+    margin-bottom: 14px;
+  }
+}
+
+/* short phones */
+@media (max-width: 640px) and (max-height: 700px) {
+  .project-details > .is-wide {
+    display: flex;
+    align-items: center;
+    padding: 6px 0;
+  }
+
+  .project-details .is-wide dd {
+    text-align: right;
+  }
+
+  .project-details .is-wide .project-tags {
+    justify-content: flex-end;
+  }
+
+  .project-rows {
+    grid-auto-rows: auto;
+  }
+
+  .project-rows .project-row h3 {
+    font-size: 18px;
+    line-height: 1.1;
+  }
+
+  .project-rows[data-layout='columns'] .project-row {
+    min-height: 54px;
+    padding: 4px 0;
+  }
+
+  .project-rows[data-layout='columns'] .project-row h3 {
+    font-size: 18px;
+    line-height: 1.1;
+  }
+
+  .project-last[data-people='some'] .project-people a {
+    min-height: 47px;
+    gap: 12px;
+    padding: 2px 0;
+  }
+
+  .project-last[data-people='some'] .project-people .project-face {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+
+  .project-last[data-people='some'] .project-person strong {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .project-last[data-people='some'] .project-person > span {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+}
+
+/* the smallest phones */
+@media (max-width: 640px) and (max-height: 600px) {
+  .project-by,
+  .project-script-drawing {
+    display: none;
+  }
+
+  .project-about {
+    padding-top: 18px;
+    padding-bottom: 10px;
+  }
+
+  .project-about .project-heading {
+    margin-bottom: 8px;
+  }
+
+  .project-roles:has([data-layout='columns']) {
+    padding-top: 14px;
+    padding-bottom: 6px;
+  }
+
+  .project-rows[data-layout='columns'] .project-row {
+    min-height: 50px;
+    padding: 3px 0;
+  }
+
+  .project-rows[data-layout='columns'] .project-row h3 {
+    font-size: 17px;
+  }
+
+  .project-last[data-people='some'] :is(.project-script, .project-team) {
+    padding-top: 14px;
+    padding-bottom: 8px;
+  }
+
+  .project-last[data-people='some'] .project-script .project-actions {
+    margin-top: 10px;
+  }
+
+  .project-last[data-people='some'] .project-team .project-bar {
+    gap: 0 24px;
+    margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 369px) {
+  .project-hero .project-actions .site-button {
+    padding: 0 6px;
+  }
+}
+
+@media (max-width: 359px) {
+  .project-hero .project-actions {
+    gap: 8px;
+  }
+
+  .project-page .project-actions .site-button {
+    padding: 0 6px;
+    font-size: 15px;
+  }
+
+  /* The words beside the dots say the same, and fit on one line without them */
+  .project-slots i {
+    display: none;
+  }
+
+  .project-row-facts {
+    column-gap: 8px;
+  }
+
+  .project-row-end .site-button {
+    min-width: 78px;
+  }
+}
+
+/* ---------- phones held sideways: too low for one section per screen, so nothing gets cut off ---------- */
+
+@media (min-width: 641px) and (max-height: 480px) {
+  .project-hero {
+    height: auto;
+  }
+
+  .project-crumb {
+    display: none;
+  }
+
+  .project-middle {
+    margin: 0;
+  }
+
+  .project-by {
+    margin-top: 8px;
+  }
+
+  .project-rows[data-layout='columns'] h3 {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 759px) {
+  .project-rows[data-layout='columns'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-waiting,
+  .project-waiting-lines > * {
+    animation: none;
+  }
+}

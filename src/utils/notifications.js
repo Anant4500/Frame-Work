@@ -1,8 +1,9 @@
 /**
  * Shared Notification utilities for FrameWork
  */
+import { shortRole, upperFirst } from '../components/home/cardText.js'
 
-export function getNotificationTitle(n) {
+function getNotificationTitle(n) {
   if (n.title) return n.title
   switch (n.type) {
     case 'APPLICATION_RECEIVED':
@@ -30,76 +31,79 @@ export function getNotificationDestination(n) {
   }
 }
 
-export function formatNotificationTime(timestamp) {
-  if (!timestamp) return ''
-  const date = new Date(timestamp)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-
-  if (isNaN(diffMs) || diffMs < 0) return 'Just now'
-
-  const diffSecs = Math.floor(diffMs / 1000)
-  const diffMins = Math.floor(diffSecs / 60)
-  const diffHours = Math.floor(diffMins / 60)
-  const diffDays = Math.floor(diffHours / 24)
-
-  if (diffSecs < 60) {
-    return 'Just now'
+/**
+ * One plain sentence for a notification, built from its joined actor, role and project.
+ * Falls back to the stored message when a joined record is gone or the type has no template.
+ */
+export function describeNotification(n) {
+  const role = shortRole(n.application?.role?.role || '')
+  const name = upperFirst(n.actor?.name)
+  switch (n.type) {
+    case 'APPLICATION_RECEIVED':
+      if (name && role) return `${name} applied to be your ${role}`
+      break
+    case 'APPLICATION_ACCEPTED':
+      if (role) return `You’re in as ${role}`
+      break
+    case 'APPLICATION_REJECTED':
+      if (role) return `You weren’t selected as ${role}`
+      break
   }
-  if (diffMins < 60) {
-    return `${diffMins}m ago`
-  }
-  if (diffHours < 24) {
-    return `${diffHours}h ago`
-  }
-  if (diffDays === 1) {
-    return 'Yesterday'
-  }
-  if (diffDays < 7) {
-    return `${diffDays}d ago`
-  }
-
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  })
+  return n.message || getNotificationTitle(n)
 }
 
+/** The film it is about: its name and poster. Null when there is none, or when the film was deleted. */
+export function notificationFilm(n) {
+  return n.project ? { title: n.project.title?.trim() || 'Untitled Project', poster: n.project.poster_url || null } : null
+}
+
+/** What the button that opens it says, or null when it leads nowhere */
+export function notificationAction(n, isCreator) {
+  if (!getNotificationDestination(n)) return null
+  if (!n.project_id) return isCreator ? 'Go to My Projects' : 'Go to Dashboard'
+  return n.type === 'APPLICATION_RECEIVED' ? 'See Application' : 'Open Project'
+}
+
+/** "just now", "12 minutes ago", "yesterday", "4 days ago", then "Dec 3", and with the year when it is almost a year ago */
+export function formatTimeAgo(timestamp, now = new Date()) {
+  const date = new Date(timestamp)
+  if (!timestamp || isNaN(date)) return ''
+  const minutes = Math.floor((now - date) / 60000)
+  if (minutes < 1) return 'just now'
+  const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+  if (minutes < 60) return relative.format(-minutes, 'minute')
+  if (minutes < 60 * 24) return relative.format(-Math.floor(minutes / 60), 'hour')
+  const days = Math.floor(minutes / (60 * 24))
+  if (days < 7) return relative.format(-days, 'day')
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: days > 300 ? 'numeric' : undefined })
+}
+
+const newestFirst = (a, b) =>
+  new Date(b.created_at || 0) - new Date(a.created_at || 0) || String(b.id).localeCompare(String(a.id))
+
 /**
- * Merges existing notifications with incoming notifications:
- * - Dedupes by id (preserves local is_read status if already marked read)
- * - Sorts newest first by created_at (with id fallback for stable ties)
- * - Applies slice limit if limit > 0
+ * The rows that were just loaded, newest first, with what this visit already knows about them:
+ * is_read stays true when it was read a moment ago, and `wasNew` tells whether it was new when it was first seen.
  */
-export function mergeNotifications(existing = [], incoming = [], limit = 0) {
-  const map = new Map()
+export function updateNotifications(known, rows) {
+  const before = new Map(known.map((n) => [n.id, n]))
+  return rows.map((row) => {
+    const seen = before.get(row.id)
+    return { ...row, is_read: row.is_read || Boolean(seen?.is_read), wasNew: seen ? seen.wasNew : !row.is_read }
+  }).sort(newestFirst)
+}
 
-  // Add existing items first
-  for (const item of existing) {
-    if (item?.id) {
-      map.set(item.id, item)
-    }
-  }
+/** How many already read ones stand at the top of the page when nothing is new */
+const LATEST = 3
 
-  // Add/merge with incoming items
-  for (const item of incoming) {
-    if (item?.id) {
-      const prev = map.get(item.id)
-      // Preserve optimistic is_read: true if local state already marked it read
-      map.set(item.id, prev?.is_read ? { ...item, is_read: true } : item)
-    }
-  }
-
-  const merged = Array.from(map.values()).sort((a, b) => {
-    const timeA = new Date(a.created_at || 0).getTime()
-    const timeB = new Date(b.created_at || 0).getTime()
-    if (timeB !== timeA) {
-      return timeB - timeA
-    }
-    return String(b.id || '').localeCompare(String(a.id || ''))
-  })
-
-  return limit > 0 ? merged.slice(0, limit) : merged
+/**
+ * Divides the Notifications page. `top`: the ones that were new when this visit first saw them, so that nothing moves
+ * away while it is being read, or the latest few when nothing was. `earlier`: all the others.
+ */
+export function splitNotifications(items) {
+  const wereNew = items.filter((n) => n.wasNew)
+  if (wereNew.length > 0) return { top: wereNew, earlier: items.filter((n) => !n.wasNew) }
+  return { top: items.slice(0, LATEST), earlier: items.slice(LATEST) }
 }
 
 /**
