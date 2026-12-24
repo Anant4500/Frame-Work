@@ -35,11 +35,11 @@ test('both cursor directions retain full timestamp precision and ID tie-breaker'
 })
 
 test('roster mapping matches the SQL RPC contract and keeps multiple roles', () => {
-  assert.deepEqual(formatChatMember({ id: 'owner', name: 'Owner', avatar: '/owner.png', is_creator: true, roles: ['Creator', 'Editor'] }), {
-    id: 'owner', name: 'Owner', avatar: '/owner.png', isCreator: true, is_creator: true, roles: ['Creator', 'Editor'],
+  assert.deepEqual(formatChatMember({ id: 'owner', name: 'Owner', avatar: '/owner.png', is_creator: true, roles: ['Actor', 'Creator'] }), {
+    id: 'owner', name: 'Owner', avatar: '/owner.png', isCreator: true, roles: ['Creator', 'Actor'],
   })
   assert.equal(formatChatMember({ id: 'crew' }).name, 'Crew Member')
-  assert.deepEqual(formatChatMember({ id: 'owner', is_creator: true, roles: [] }).roles, ['Project Owner'])
+  assert.deepEqual(formatChatMember({ id: 'owner', is_creator: true, roles: [] }).roles, ['Creator'])
 })
 
 test('recovery traverses more than one server page, including short capped pages', async () => {

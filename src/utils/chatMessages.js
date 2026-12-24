@@ -1,5 +1,5 @@
 export const CHAT_PAGE_SIZE = 50
-export const CHAT_MESSAGE_SELECT = 'id, project_id, sender_id, body, created_at, sender:profiles!sender_id(id, name, profile_photo_url, role)'
+export const CHAT_MESSAGE_SELECT = 'id, project_id, sender_id, body, created_at, sender:profiles!sender_id(name, profile_photo_url)'
 
 // Keep bigint route IDs as decimal strings; Number can silently round them.
 export function parseChatProjectId(value) {
@@ -28,14 +28,16 @@ export function chatCursorFilter(row, direction) {
   return `created_at.${op}.${row.created_at},and(created_at.eq.${row.created_at},id.${op}.${row.id})`
 }
 
+/** From the database's list of the team; the film's creator comes first among their own roles */
 export function formatChatMember(row) {
+  const isCreator = Boolean(row.is_creator)
+  const roles = row.roles?.length ? row.roles : [isCreator ? 'Creator' : 'Crew Member']
   return {
     id: row.id,
-    name: row.name || (row.is_creator ? 'Project Owner' : 'Crew Member'),
+    name: row.name || (isCreator ? 'Project Creator' : 'Crew Member'),
     avatar: row.avatar || null,
-    roles: row.roles?.length ? row.roles : [row.is_creator ? 'Project Owner' : 'Crew Member'],
-    isCreator: Boolean(row.is_creator),
-    is_creator: Boolean(row.is_creator),
+    roles: [...roles].sort((a, b) => (b === 'Creator') - (a === 'Creator')),
+    isCreator,
   }
 }
 

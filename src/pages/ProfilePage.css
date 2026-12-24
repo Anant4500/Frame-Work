@@ -1,0 +1,944 @@
+/*
+ * Your profile. Every section is one screen. Sizes are given in --u, which is about a hundredth of the window's width,
+ * or less when the window is low: like this the page keeps its proportions on every screen. The shelf of posters is
+ * in components/mine/shelf.css.
+ */
+
+.me-page {
+  --screen: 100vh;
+  --u: min(1vw, calc(var(--screen) * .018));
+  --bar: 0px; /* the bottom of the window that is behind the bar with "Save Changes" */
+}
+
+@supports (height: 100svh) {
+  .me-page {
+    --screen: 100svh;
+  }
+}
+
+.me-page[data-changed] {
+  --bar: max(74px, calc(var(--u) * 5.97));
+}
+
+/* The bar with "Save changes" covers a part of the screen */
+html:has(.me-page[data-changed]) {
+  scroll-snap-type: none;
+}
+
+/* So that nothing the keyboard goes to ends up behind the bar */
+html:has(.me-page[data-changed]) {
+  scroll-padding-bottom: 130px;
+}
+
+.me-page main:focus,
+.me-page h2:focus {
+  outline: none;
+}
+
+.me-screen {
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--screen);
+  scroll-snap-align: start;
+}
+
+.me-page .site-footer {
+  border-top: 1px solid #1F2827;
+  scroll-snap-align: end;
+}
+
+.me-page h2 {
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.04;
+}
+
+/* ---------- the first screen: who you are, and under it what you say and what you do ---------- */
+
+.me-first {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  height: var(--screen);
+}
+
+.me-first:is(:has(.me-about[data-open]), [data-picking]) {
+  grid-template-rows: auto minmax(min-content, 1fr);
+  height: auto;
+}
+
+.me-person {
+  position: relative;
+  z-index: 1; /* its windows with options reach over what is below */
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: calc(var(--u) * 2.08);
+  padding: calc(var(--header-height) + var(--u) * 2.08) var(--side) calc(var(--u) * 2.7);
+}
+
+/* In a low window the options stand above their blank, where the header is */
+.me-person:has(.blank-options) {
+  z-index: 25;
+}
+
+.me-photo {
+  position: relative;
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: max(96px, calc(var(--u) * 9.72));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #24504B;
+}
+
+.me-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.me-photo > span {
+  font-size: calc(var(--u) * 5);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.me-photo[data-empty] {
+  border: 2px dashed #7C8785;
+  background: none;
+  transition: border-color .15s;
+}
+
+.me-photo[data-empty]:hover {
+  border-color: #F0F1EF;
+}
+
+.me-photo svg {
+  width: max(26px, calc(var(--u) * 2.08));
+}
+
+.me-page :is(.me-photo, .me-file):has(.site-file-input:focus-visible) {
+  outline: 2px solid #E5AE63;
+  outline-offset: 3px;
+}
+
+.me-under-photo {
+  display: flex;
+  grid-row: 3;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  gap: calc(var(--u) * 2.08);
+  margin-top: 6px;
+  font-size: max(16px, calc(var(--u) * 1.11));
+  line-height: 1.5;
+}
+
+.me-under-photo label {
+  flex: none;
+  padding: 3px 0;
+  cursor: pointer;
+}
+
+.me-under-photo p {
+  color: #FFB3A1;
+}
+
+.me-id {
+  align-self: end;
+  min-width: 0;
+}
+
+.me-kind {
+  color: #F4CB8E;
+  font-size: max(16px, calc(var(--u) * 1.25));
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.me-name {
+  position: relative;
+  font-size: max(32px, calc(var(--u) * 3.6));
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.16;
+}
+
+.me-name[data-size='medium'] {
+  font-size: max(27px, calc(var(--u) * 2.6));
+}
+
+.me-name[data-size='small'] {
+  font-size: max(21px, calc(var(--u) * 1.8));
+}
+
+.me-name .blank-word {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.me-page :is(.me-name, .me-say, .me-private) :is(.blank-word, .blank-box) {
+  border-bottom-width: 2px;
+}
+
+.me-say {
+  position: relative;
+  align-self: end;
+  margin-top: calc(var(--u) * .75);
+  color: #C4CBC9;
+  font-size: max(18px, calc(var(--u) * 1.46));
+  font-weight: 500;
+  letter-spacing: -.015em;
+  line-height: 1.5;
+}
+
+.me-page .blank-word:hover {
+  background: rgba(240, 241, 239, .1);
+}
+
+.me-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  grid-row: 1 / 3;
+  grid-column: 3;
+  gap: 12px;
+}
+
+.me-page .me-actions .site-button {
+  min-height: max(48px, calc(var(--u) * 3.47));
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+/* ---------- about you, and what you do ---------- */
+
+.me-about,
+.me-skills {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: calc(var(--u) * 3.6) var(--side) calc(var(--u) * 2.1 + var(--bar));
+}
+
+.me-about {
+  background: #17302F;
+}
+
+.me-skills {
+  padding-left: calc(var(--side) * .8);
+  background: #111716;
+}
+
+.me-label {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 6px 22px;
+  margin-bottom: calc(var(--u) * 1.4);
+}
+
+.me-label h2 {
+  margin-right: auto;
+  font-size: max(26px, calc(var(--u) * 2.5));
+}
+
+.me-label :is(span, button) {
+  flex: none;
+  color: #C3C9C7;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.me-label button {
+  color: #F0F1EF;
+}
+
+.me-about .me-label span {
+  color: #D9E3E1;
+}
+
+.me-bio-room {
+  --more: 44px; /* the height of "Read more" */
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.me-about[data-open] .me-bio-room {
+  flex: none;
+}
+
+.me-bio {
+  position: relative;
+  display: grid;
+  padding-bottom: calc(var(--u) * 1.4);
+  border-bottom: 1px solid #7E9996;
+  font-size: max(18px, calc(var(--u) * 2.01));
+  letter-spacing: -.022em;
+  line-height: 1.48;
+}
+
+/* The words lie under the field in the same type, and make the field as tall as they are */
+.me-bio::after,
+.me-bio :is(textarea, p) {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: var(--most, none);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.me-bio::after {
+  content: attr(data-text) ' ';
+  visibility: hidden;
+}
+
+.me-bio textarea {
+  display: block;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: #F0F1EF;
+  caret-color: #E5AE63;
+  font: inherit;
+  letter-spacing: inherit;
+  resize: none;
+  scrollbar-color: #6E7F7C transparent;
+  scrollbar-width: thin;
+}
+
+.me-bio textarea:focus {
+  overflow-y: auto;
+  outline: none;
+}
+
+/* A field can't end in "…", so there the words are shown by an element above it. A click still lands in the field. */
+.me-bio[data-cut] textarea {
+  color: transparent;
+}
+
+.me-bio p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  pointer-events: none;
+}
+
+.me-page .me-bio textarea::placeholder {
+  color: #92ABA7;
+  opacity: 1;
+}
+
+.me-page .me-bio textarea:focus::placeholder {
+  opacity: 0;
+}
+
+.me-bio::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: #E5AE63;
+  opacity: 0;
+  transition: opacity .15s;
+}
+
+.me-bio:hover::before {
+  opacity: .5;
+}
+
+.me-bio:focus-within::before {
+  opacity: 1;
+}
+
+.me-more {
+  display: block;
+  min-height: var(--more);
+  padding-top: 8px;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+/* Rows become lower when there are many of them */
+.me-skill-list {
+  grid-template-rows: repeat(var(--rows), minmax(34px, calc(var(--u) * 5.76)));
+  margin: calc(var(--u) * -.7) 0 0;
+}
+
+.me-remove-skill {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  width: 40px;
+  margin-right: -12px; /* the cross ends where the line does */
+  color: #C3C9C7;
+}
+
+.me-add-skill {
+  color: #F4CB8E;
+}
+
+.me-page .me-add-skill:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+[data-picking] .me-skills {
+  padding-bottom: var(--bar);
+}
+
+/* ---------- films ---------- */
+
+/* Unlike on My Projects, the shelf is not under the header here */
+.me-films {
+  --title: min(6vw, calc(var(--screen) * .07), 90px);
+  --head: calc(var(--screen) * .105 + var(--title));
+  --words: 124px;
+  --above: .15; /* how much of the room that is left over goes above the posters */
+}
+
+.me-films .mine-films-head {
+  align-items: baseline;
+  padding: calc(var(--screen) * .07) 0 0;
+}
+
+.me-films .mine-films-head :is(p, a) {
+  font-size: max(17px, calc(var(--u) * 1.18));
+  white-space: nowrap;
+}
+
+.me-films .mine-films-head p {
+  color: #D3D7D6;
+}
+
+.me-films .mine-glow::after {
+  background: linear-gradient(180deg, rgba(7, 8, 8, .86), rgba(7, 8, 8, .5) 45%, #070808 92%);
+}
+
+.me-films .mine-film-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me-nofilms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.72fr);
+  align-items: center;
+  gap: calc(var(--u) * 4.9);
+  padding: calc(var(--u) * 3) var(--side);
+  background: radial-gradient(90% 130% at 62% 20%, #1D3F3C, rgba(23, 48, 47, .55) 45%, rgba(7, 8, 8, 0) 78%), #070808;
+}
+
+.me-nofilms h2 {
+  font-size: max(34px, calc(var(--u) * 3.9));
+}
+
+.me-nofilms p {
+  max-width: 24em;
+  margin: calc(var(--u) * 1.25) 0 calc(var(--u) * 2);
+  color: #D9DDDB;
+  font-size: max(18px, calc(var(--u) * 1.4));
+  line-height: 1.5;
+}
+
+.me-frames {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--u) * 1.8);
+}
+
+.me-frames span {
+  aspect-ratio: 2 / 3;
+  border: 2px dashed #7C8785;
+  border-radius: 6px;
+  background: rgba(7, 8, 8, .35);
+}
+
+/* ---------- private details ---------- */
+
+.me-private {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  align-items: center;
+  gap: calc(var(--u) * 5.5);
+  padding: calc(var(--u) * 3) var(--side);
+  background: #111716;
+}
+
+.me-page .me-private h2 {
+  font-size: max(34px, calc(var(--u) * 4.7));
+  text-wrap: balance;
+}
+
+.me-row {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 8.4) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 calc(var(--u) * 1.7);
+  padding: calc(var(--u) * 2.75) 0;
+  border-bottom: 1px solid #34403E;
+}
+
+.me-row dt {
+  color: #C3C9C7;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.me-row dd {
+  min-width: 0;
+}
+
+.me-row dd p:not(.me-note) {
+  font-size: max(21px, calc(var(--u) * 2.3));
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.me-row .me-file-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.me-row .blank-word {
+  border-bottom-color: transparent;
+  font-weight: 500;
+}
+
+.me-page .me-row .blank-word:hover {
+  border-bottom-color: #E5AE63;
+}
+
+.me-row .me-hint,
+.me-row .blank-word--hint {
+  color: #92ABA7;
+}
+
+.me-note {
+  color: #C3C9C7;
+  font-size: max(16px, calc(var(--u) * 1.11));
+  line-height: 1.45;
+}
+
+.me-note[data-wrong] {
+  color: #FFB3A1;
+}
+
+.me-links {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  font-size: max(16px, calc(var(--u) * 1.18));
+}
+
+.me-links :is(label, button, .me-file) {
+  position: relative;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 44px to press, though the words are lower */
+.me-links :is(label, button)::after {
+  content: '';
+  position: absolute;
+  inset: -10px -8px;
+}
+
+.me-links .site-file-input {
+  inset: -10px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 20px);
+}
+
+/* ---------- saving ---------- */
+
+.me-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  box-sizing: border-box;
+  min-height: var(--bar);
+  padding: 10px var(--side);
+  background: #F0F1EF;
+  color: #070808;
+}
+
+.me-save p {
+  font-size: max(17px, calc(var(--u) * 1.32));
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.me-save [role='alert'] {
+  color: #8F2315;
+}
+
+.me-save > div:last-child {
+  display: flex;
+  flex: none;
+  gap: 12px;
+}
+
+.me-save .site-button--line {
+  border-color: #5C6664;
+  color: #070808;
+}
+
+.me-save .site-button--line:hover {
+  border-color: #070808;
+  background: rgba(7, 8, 8, .07);
+}
+
+.me-save .site-button[aria-disabled] {
+  cursor: progress;
+  opacity: .7;
+}
+
+.me-page .me-leave h2 {
+  padding-right: 40px;
+  font-size: 30px;
+}
+
+.me-leave p {
+  margin: 14px 0 26px;
+  color: #D3D7D6;
+  font-size: 18px;
+}
+
+.me-leave > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------- smaller laptops ---------- */
+
+@media (max-width: 860px) and (min-width: 641px) {
+  .me-page .blank-options {
+    font-size: 17px;
+  }
+
+  .me-page .blank-options ul {
+    grid-template-columns: repeat(2, auto);
+  }
+
+  .me-page .blank-options li {
+    padding-inline: 7px;
+  }
+}
+
+@media (max-width: 1099px) and (min-width: 641px) {
+  .me-first {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .me-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .me-page .me-actions .site-button {
+    min-height: 44px;
+    padding: 0 18px;
+  }
+}
+
+/* ---------- windows taller than wide: about you above what you do ---------- */
+
+@media (max-aspect-ratio: 1/1) and (min-width: 641px) {
+  .me-page {
+    --u: min(1.5vw, calc(var(--screen) * .0115));
+  }
+
+  .me-first {
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto; /* only longer than the screen when there is very much to say */
+  }
+
+  .me-bio-room {
+    min-height: calc(max(18px, var(--u) * 2.01) * 4.44 + var(--u) * 1.4 + var(--more) + 2px); /* three lines */
+  }
+
+  .me-skill-list {
+    grid-template-rows: repeat(var(--rows), minmax(34px, calc(var(--u) * 4.2)));
+  }
+
+  .me-first:is(:has(.me-about[data-open]), [data-picking]) {
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+  }
+
+  .me-about {
+    padding-bottom: calc(var(--u) * 2.1);
+  }
+
+  .me-skills {
+    padding-left: var(--side);
+  }
+
+  [data-picking] .me-skills {
+    height: calc(var(--screen) * .5);
+  }
+
+  .me-nofilms,
+  .me-private {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+
+  .me-row {
+    grid-template-columns: calc(var(--u) * 10) minmax(0, 1fr) auto;
+  }
+}
+
+/* ---------- phones: as long as it needs to be ---------- */
+
+@media (max-width: 640px) {
+  .me-page {
+    --u: 10px;
+  }
+
+  .me-screen {
+    min-height: 0;
+  }
+
+  .me-first,
+  .me-first:is(:has(.me-about[data-open]), [data-picking]) {
+    display: block;
+    height: auto;
+  }
+
+  .me-person {
+    grid-template-rows: none;
+    grid-template-columns: 84px minmax(0, 1fr);
+    column-gap: 16px;
+    padding: calc(var(--header-height) + 8px) var(--side) 22px;
+  }
+
+  .me-photo {
+    grid-row: 1;
+    width: 84px;
+  }
+
+  .me-photo > span {
+    font-size: 38px;
+  }
+
+  .me-id {
+    align-self: center;
+  }
+
+  .me-name {
+    font-size: 36px;
+  }
+
+  .me-name[data-size='medium'] {
+    font-size: 27px;
+  }
+
+  .me-name[data-size='small'] {
+    font-size: 21px;
+  }
+
+  .me-under-photo {
+    grid-row: 2;
+    gap: 16px;
+    margin-top: 0;
+  }
+
+  .me-under-photo label {
+    width: 84px;
+    padding: 7px 0;
+    text-align: center;
+  }
+
+  .me-under-photo label span {
+    display: none;
+  }
+
+  .me-say {
+    grid-column: 1 / -1;
+    margin: 5px 0 16px;
+    font-size: 19px;
+  }
+
+  .me-actions {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .me-actions .site-button {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  .me-about,
+  .me-skills,
+  [data-picking] .me-skills {
+    padding: 26px var(--side);
+  }
+
+  .me-label {
+    margin-bottom: 10px;
+  }
+
+  .me-label h2 {
+    font-size: 28px;
+  }
+
+  .me-bio-room {
+    flex: none;
+  }
+
+  .me-bio {
+    --most-lines: 8;
+    padding-bottom: 16px;
+    font-size: 19px;
+  }
+
+  .me-skill-list {
+    grid-template-rows: none;
+    margin: 0;
+  }
+
+  .me-remove-skill {
+    width: 38px;
+    margin-right: -11px;
+  }
+
+  .me-films .mine-films-head {
+    padding: 44px 0 20px;
+  }
+
+  .me-films .mine-films-head h2 {
+    font-size: min(38px, 10vw);
+  }
+
+  .me-films .mine-films-head a {
+    padding: 9px 0;
+    font-size: 16px;
+  }
+
+  .me-nofilms {
+    display: block;
+    padding: 44px var(--side);
+  }
+
+  .me-nofilms h2 {
+    font-size: 38px;
+  }
+
+  .me-nofilms p {
+    margin: 12px 0 22px;
+    font-size: 18px;
+  }
+
+  .me-frames {
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  .me-private {
+    display: block;
+    padding: 44px var(--side) 48px;
+  }
+
+  .me-page .me-private h2 {
+    margin-bottom: 8px;
+    font-size: 38px;
+  }
+
+  .me-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    padding: 18px 0;
+  }
+
+  .me-row dt {
+    grid-column: 1 / -1;
+  }
+
+  .me-row dd p:not(.me-note) {
+    font-size: 20px;
+  }
+
+  .me-save {
+    flex-wrap: wrap;
+    padding: 12px var(--side) 14px;
+  }
+
+  .me-save > div:last-child {
+    flex: 1 0 100%;
+  }
+
+  .me-save .site-button {
+    flex: 1;
+    padding: 0 8px;
+  }
+
+  .me-leave .site-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 340px) {
+  .me-actions .site-button {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- phones held sideways, and very low windows: sections may be longer than the screen ---------- */
+
+@media (min-width: 641px) and (max-height: 480px) {
+  .me-page {
+    --u: 9px;
+  }
+
+  .me-first {
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+
+  .me-bio {
+    --most-lines: 7;
+  }
+
+  .me-bio-room {
+    flex: none;
+  }
+
+  .me-label {
+    column-gap: 14px;
+  }
+
+  .me-label h2 {
+    font-size: 24px;
+  }
+
+  .me-skill-list {
+    grid-template-rows: none;
+  }
+}

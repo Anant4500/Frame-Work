@@ -1,0 +1,726 @@
+/*
+ * Notifications. The first screen is exactly one window high: --screen is the window height, and its strips share what
+ * the title leaves. Sizes inside a strip follow the strip itself (cqh, cqw).
+ */
+
+.news-page {
+  --screen: 100vh;
+  --title: min(6vw, calc(var(--screen) * .075), 120px);
+  --head: calc(var(--header-height) + var(--title) + var(--screen) * .045);
+}
+
+@supports (height: 100svh) {
+  .news-page {
+    --screen: 100svh;
+  }
+}
+
+.news-page .site-footer {
+  border-top: 1px solid #1F2827;
+  scroll-snap-align: end;
+}
+
+/* ---------- the first screen ---------- */
+
+.news-top {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: var(--screen);
+  scroll-snap-align: start;
+}
+
+.news-head {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  box-sizing: border-box;
+  min-height: var(--head);
+  padding: calc(var(--header-height) + var(--screen) * .012) var(--side) calc(var(--screen) * .033);
+}
+
+.news-head h1 {
+  font-size: var(--title);
+  font-weight: 600;
+  letter-spacing: -.05em;
+  line-height: 1;
+}
+
+.news-head h1:focus {
+  outline: none;
+}
+
+.news-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.news-mark p {
+  max-width: 330px;
+  color: #FFB3A1;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.news-page :is(.news-mark button, .mine-more) {
+  font-size: max(17px, .95vw);
+}
+
+/* Taller for a finger than it looks */
+.news-mark button {
+  margin: -8px 0;
+  padding: 8px 0;
+  white-space: nowrap;
+}
+
+.news-mark p + button {
+  margin-top: 0;
+}
+
+/* ---------- a strip ---------- */
+
+.mine-list.news-strips {
+  --rows: 3;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.news-strips > li {
+  display: grid;
+  flex: 1 0 118px;
+  container-type: size;
+  overflow: clip;
+}
+
+.news-strips > [data-over] {
+  display: none;
+}
+
+/* All of them, each as high as before */
+.news-strips[data-open] > li {
+  flex: none;
+  height: max(118px, calc((var(--screen) - var(--head)) / var(--rows)));
+}
+
+@media (min-height: 900px) {
+  .mine-list.news-strips {
+    --rows: 4;
+  }
+}
+
+.news-strip {
+  --poster: min(82cqh, 42cqw);
+  --words: min(17cqh, 2.43cqw);
+  --about: min(9.2cqh, 1.32cqw);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2.5cqw;
+  min-width: 0;
+  padding: 0 var(--side);
+  background: #17302F;
+}
+
+[data-count='2'] .news-strip {
+  --words: min(15cqh, 3.3cqw);
+  --about: min(6.5cqh, 1.45cqw);
+}
+
+[data-count='1'] .news-strip {
+  --words: min(11.5cqh, 5cqw);
+  --about: min(4cqh, 1.7cqw);
+  gap: 5cqw;
+}
+
+.news-strip[data-quiet] {
+  background: #1B2120;
+}
+
+.news-wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.news-wash img {
+  position: absolute;
+  top: -150%;
+  left: -10%;
+  width: 120%;
+  max-width: none;
+  height: 400%;
+  object-fit: cover;
+  filter: blur(60px) saturate(1.6);
+}
+
+.news-wash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7, 8, 8, .45), rgba(7, 8, 8, .66) 14%, rgba(7, 8, 8, .74) 60%, rgba(7, 8, 8, .82));
+}
+
+.news-strip .mine-poster {
+  height: var(--poster);
+  border-radius: 4px;
+}
+
+.news-strip .mine-poster--none {
+  font-size: max(15px, calc(var(--poster) * .1));
+}
+
+.mine-poster.news-nofilm {
+  display: grid;
+  place-items: center;
+  background: #24504B;
+  color: #8CC7C0;
+}
+
+.news-nofilm svg {
+  width: 40%;
+}
+
+.news-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5cqw;
+  min-width: 0;
+}
+
+.news-strip[data-length='long'] {
+  --fit: .78;
+  --about-fit: .88;
+}
+
+.news-strip[data-length='very-long'] {
+  --fit: .6;
+  --about-fit: .75;
+}
+
+.news-strip .news-words {
+  min-width: 0;
+}
+
+.news-words :is(h2, h3) {
+  overflow-wrap: anywhere;
+}
+
+.news-strip h2 {
+  font-size: max(20px, calc(var(--words) * var(--fit, 1)));
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+
+.news-strip p {
+  margin-top: max(5px, calc(var(--about) * .45));
+  color: #E6E9E8;
+  font-size: max(16px, calc(var(--about) * var(--about-fit, 1)));
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.news-dot {
+  display: inline-block;
+  width: .58em;
+  height: .58em;
+  margin-right: .6em;
+  border-radius: 50%;
+  background: #E5AE63;
+}
+
+.news-strip .site-button {
+  flex: none;
+  min-height: 2.82em;
+  padding: 0 1.41em;
+  font-size: max(17px, min(8cqh, .95cqw));
+  border-color: #F0F1EF;
+  background: rgba(7, 8, 8, .3);
+}
+
+.news-strip:hover .site-button {
+  background: #F0F1EF;
+  color: #070808;
+}
+
+/* The whole strip, or the whole row, is the link */
+.news-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.news-link:focus-visible {
+  outline: none;
+}
+
+.news-link:focus-visible::after {
+  outline: 2px solid #E5AE63;
+  outline-offset: -4px;
+}
+
+/* One alone has the whole screen: large, with its button under the words */
+[data-count='1'] .news-body {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5cqh;
+}
+
+[data-count='1'] .news-strip .site-button {
+  font-size: max(18px, 1.1cqw);
+}
+
+/* ---------- "Show all" under the strips ---------- */
+
+.news-top .mine-more {
+  flex: none;
+  min-height: 60px;
+  margin: 0;
+  padding: 0 var(--side);
+}
+
+.news-top .mine-more:empty {
+  display: none;
+}
+
+/* ---------- earlier ---------- */
+
+.news-earlier {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: var(--screen);
+  padding: calc(var(--screen) * .0775) var(--side) calc(var(--screen) * .05);
+  background: #111716;
+  scroll-snap-align: start;
+}
+
+.news-earlier:has([data-open]) {
+  max-height: none;
+}
+
+.news-earlier > h2 {
+  flex: none;
+  margin-bottom: calc(var(--screen) * .012);
+  font-size: min(4vw, calc(var(--screen) * .055), 84px);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+}
+
+.mine-list.news-rows {
+  flex: 0 1 auto;
+}
+
+.mine-list.news-rows[data-open] {
+  flex: none;
+}
+
+.news-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(18px, 1.8vw, 44px);
+  padding: calc(var(--screen) * .0175) 0;
+  border-bottom: 1px solid #2F3B39;
+}
+
+.news-row .mine-poster {
+  height: max(72px, min(calc(var(--screen) * .109), 12vw));
+  border-radius: 3px;
+}
+
+/* A name does not fit on a poster this small, and it stands beside it anyway */
+.news-row .mine-poster--none span {
+  display: none;
+}
+
+.news-row h3 {
+  font-size: max(20px, min(1.6vw, calc(var(--screen) * .0288), 44px));
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+
+.news-row :is(p, time) {
+  color: #C3C9C7;
+  font-size: max(17px, min(1.18vw, calc(var(--screen) * .0213), 30px));
+  line-height: 1.45;
+}
+
+.news-page time {
+  white-space: nowrap;
+}
+
+/* On a phone the time stands behind the film */
+.news-when {
+  display: none;
+}
+
+.news-row:hover .news-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.news-row .news-link:focus-visible::after {
+  outline-offset: -2px;
+}
+
+.news-earlier .mine-more {
+  flex: none;
+}
+
+.news-earlier .mine-more:empty {
+  display: none;
+}
+
+/* ---------- while loading ---------- */
+
+.news-waiting-title {
+  width: min(48%, 520px);
+  height: var(--title);
+}
+
+.news-waiting-line {
+  width: 60%;
+  height: clamp(28px, 20cqh, 3.2vw);
+}
+
+/* Lighter than the strips they stand on */
+.news-strip .mine-waiting {
+  background: #2F3B39;
+}
+
+/* ---------- windows taller than wide: the button under the words ---------- */
+
+@media (max-aspect-ratio: 1/1) and (min-width: 641px) {
+  .news-strip {
+    --words: min(17cqh, 3.6cqw);
+    --about: min(9cqh, 2.1cqw);
+  }
+
+  [data-count='2'] .news-strip {
+    --poster: min(82cqh, 56cqw);
+    --words: min(12cqh, 4.6cqw);
+    --about: min(6cqh, 2.3cqw);
+  }
+
+  .news-body {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7cqh;
+  }
+
+  @container (max-height: 239px) {
+    .news-strip .site-button {
+      display: none;
+    }
+  }
+
+  [data-count='1'] .news-strip {
+    --poster: min(56cqh, 105cqw);
+    --words: min(6.6cqh, 7cqw);
+    --about: min(3cqh, 2.7cqw);
+    grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 4cqh;
+  }
+
+  [data-count='1'] .news-strip[data-length] {
+    --poster: min(40cqh, 80cqw);
+  }
+
+  [data-count='1'] .news-strip .mine-poster {
+    justify-self: start;
+  }
+
+  .news-strip .site-button {
+    font-size: max(17px, 1.7cqw);
+  }
+
+  [data-count='1'] .news-strip .site-button {
+    font-size: max(18px, 2cqw);
+  }
+
+  [data-count='1'] .news-body {
+    gap: 3cqh;
+  }
+
+  .news-row h3 {
+    font-size: max(20px, min(3vw, calc(var(--screen) * .0225), 36px));
+  }
+
+  .news-row :is(p, time) {
+    font-size: max(17px, min(2.2vw, calc(var(--screen) * .0167), 26px));
+  }
+
+  .news-row .mine-poster {
+    height: max(72px, min(calc(var(--screen) * .085), 14vw));
+  }
+
+  .news-earlier {
+    padding-top: calc(var(--screen) * .05);
+  }
+
+  .news-earlier > h2 {
+    font-size: min(6vw, calc(var(--screen) * .045), 84px);
+  }
+}
+
+/* ---------- phones held sideways, and very low windows: sections may be longer than the screen ---------- */
+
+@media (min-width: 641px) and (max-height: 480px) {
+  .news-page {
+    --title: 36px;
+  }
+
+  .news-earlier {
+    max-height: none;
+  }
+
+  .news-earlier > h2 {
+    font-size: 30px;
+  }
+
+  .mine-list.news-rows {
+    --rows: 4;
+  }
+
+  .news-strips > li,
+  .news-strips[data-open] > li {
+    flex: 1 0 auto;
+    container-type: normal;
+    height: auto;
+    min-height: 142px;
+  }
+
+  .news-top .news-strip {
+    --poster: 114px;
+    gap: 24px;
+    padding: 14px var(--side);
+  }
+
+  .news-top .news-strip h2 {
+    font-size: 23px;
+  }
+
+  .news-top .news-strip p {
+    margin-top: 5px;
+    font-size: 16px;
+  }
+
+  .news-top .news-body {
+    gap: 24px;
+  }
+
+  .news-top[data-count='1'] .news-strip {
+    --poster: max(180px, calc((var(--screen) - var(--head)) * .82));
+    gap: 40px;
+  }
+
+  .news-top[data-count='1'] .news-strip h2 {
+    font-size: 30px;
+  }
+
+  .news-top[data-count='1'] .news-body {
+    gap: 14px;
+  }
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 640px) {
+  .news-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .news-top {
+    min-height: 0;
+  }
+
+  /* Nothing under it: the strips share the rest of the screen */
+  .news-top[data-alone] {
+    min-height: calc(var(--screen) - var(--footer-height));
+  }
+
+  .news-head {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 16px;
+    min-height: 0;
+    padding: calc(var(--header-height) + 12px) var(--side) 20px;
+  }
+
+  .news-head h1 {
+    font-size: min(9.6vw, 38px);
+  }
+
+  .news-mark {
+    display: contents;
+  }
+
+  .news-mark p {
+    flex-basis: 100%;
+    order: 1;
+    max-width: none;
+    padding-top: 6px;
+    text-align: left;
+  }
+
+  .news-page .news-mark button {
+    font-size: 16px;
+  }
+
+  .mine-list.news-strips {
+    --rows: 4;
+  }
+
+  .news-strips > li,
+  .news-strips[data-open] > li {
+    flex: 1 0 auto;
+    container-type: normal;
+    height: auto;
+    min-height: 206px;
+  }
+
+  .news-top .news-strip {
+    --poster: 150px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px;
+    padding: 22px var(--side);
+  }
+
+  .news-top .news-body {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .news-top .news-strip h2 {
+    font-size: 22px;
+  }
+
+  .news-top .news-strip p {
+    margin-top: 7px;
+    font-size: 16px;
+  }
+
+  /* The whole strip can be pressed; only what cannot be opened needs its button */
+  .news-strip span.site-button {
+    display: none;
+  }
+
+  .news-strip button.site-button {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+
+  [data-alone][data-count='2'] .news-strip {
+    --poster: min(41vw, calc(var(--screen) * .24));
+  }
+
+  /* The only one there is: a large poster with the words under it */
+  [data-alone][data-count='1'] .news-strip {
+    --poster: min(calc(var(--screen) * .43), 100vw);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 22px;
+  }
+
+  [data-alone][data-count='1'] .news-strip h2 {
+    font-size: min(8vw, 32px);
+  }
+
+  [data-alone][data-count='1'] .news-strip .site-button {
+    display: inline-flex;
+    align-self: stretch;
+    min-height: 54px;
+    font-size: 18px;
+  }
+
+  [data-alone][data-count='1'] .news-body {
+    align-items: stretch;
+  }
+
+  .news-top .mine-more {
+    min-height: 60px;
+  }
+
+  .news-earlier {
+    max-height: none;
+    padding: 40px var(--side);
+  }
+
+  .news-earlier > h2 {
+    margin-bottom: 6px;
+    font-size: 32px;
+  }
+
+  .mine-list.news-rows {
+    --rows: 4;
+  }
+
+  .news-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+  }
+
+  .news-row .mine-poster {
+    height: 78px;
+  }
+
+  .news-row > time {
+    display: none;
+  }
+
+  .news-when {
+    display: inline;
+  }
+
+  .news-row h3 {
+    font-size: 18px;
+  }
+
+  .news-row p {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+}
+
+/* A little less picture on narrow phones, for the longest words */
+@media (max-width: 374px) {
+  .news-top .news-strip {
+    --poster: 129px;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 339px) {
+  .news-top .news-strip h2 {
+    font-size: 19px;
+  }
+}

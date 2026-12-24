@@ -37,7 +37,7 @@ Many filmmakers have a script but no crew. Many editors, actors and cinematograp
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 19, React Router 7, Motion |
+| Frontend | React 19, React Router 7 |
 | Styling | Tailwind CSS 4 |
 | Backend | Supabase (Auth, PostgreSQL, Storage, Realtime) |
 | Tooling | Vite 8, ESLint |

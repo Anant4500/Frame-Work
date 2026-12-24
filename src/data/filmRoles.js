@@ -530,16 +530,3 @@ export function getRoleAliases(roleName) {
   if (!roleName || typeof roleName !== 'string') return []
   return CANONICAL_ROLE_ALIASES.get(roleName.trim().toLowerCase()) || []
 }
-
-/**
- * Check if a role name is an exact canonical role.
- *
- * @param {string} roleName
- * @returns {boolean}
- */
-export function isCanonicalRole(roleName) {
-  if (!roleName || typeof roleName !== 'string') return false
-  return CANONICAL_NAME_TO_ROLE.has(roleName.trim().toLowerCase())
-}
-
-

@@ -11,6 +11,11 @@ export const formatOptions = [
   'Other',
 ]
 
+/** For creating, editing and finding a film */
+export const GENRES = [
+  'Drama', 'Thriller', 'Comedy', 'Sci-Fi', 'Action', 'Horror', 'Romance', 'Mystery', 'Documentary', 'Animation', 'Experimental',
+]
+
 const MONTH_NAMES = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -21,7 +26,7 @@ const MONTH_NAMES = [
  * @param {string} dateStr - 'YYYY-MM-DD'
  * @returns {string|null}
  */
-export function formatDateOnly(dateStr) {
+function formatDateOnly(dateStr) {
   if (!dateStr || typeof dateStr !== 'string') return null
   const parts = dateStr.split('-')
   if (parts.length !== 3) return null
@@ -42,7 +47,6 @@ export function formatDateOnly(dateStr) {
  *
  * @param {string|null} startDate - 'YYYY-MM-DD'
  * @param {string|null} endDate - 'YYYY-MM-DD'
- * @param {string|null} fallbackTimeline - legacy timeline string
  * @returns {string|null}
  */
 export function formatShootDates(startDate, endDate) {

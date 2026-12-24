@@ -24,16 +24,14 @@ export const AVAILABILITY_OPTIONS = [
   'Unavailable',
 ]
 
-export const POPULAR_CREATOR_DISCIPLINES = [
+/** What most creators do comes first */
+export const CREATOR_DISCIPLINES = [
   'Direction',
   'Screenwriting',
   'Production',
   'Cinematography',
   'Production Design',
   'Video Editing',
-]
-
-export const REMAINING_CREATOR_DISCIPLINES = [
   'Sound Design',
   'Music',
   'Color Grading',
@@ -42,24 +40,15 @@ export const REMAINING_CREATOR_DISCIPLINES = [
   'Photography',
 ]
 
-export const CREATOR_DISCIPLINES = [
-  ...POPULAR_CREATOR_DISCIPLINES,
-  ...REMAINING_CREATOR_DISCIPLINES,
-]
-
-export const COLLABORATOR_DEPARTMENTS = [
-  'All',
-  'Performance',
-  'Direction',
-  'Writing',
+export const POPULAR_COLLABORATOR_SKILLS = [
+  'Acting',
+  'Cinematography',
+  'Video Editing',
+  'Screenwriting',
+  'Sound Design',
+  'Photography',
   'Production',
-  'Camera',
-  'Lighting',
-  'Art',
-  'Sound',
-  'Post',
-  'VFX',
-  'Media',
+  'Production Design',
 ]
 
 export const COLLABORATOR_SKILL_GROUPS = [

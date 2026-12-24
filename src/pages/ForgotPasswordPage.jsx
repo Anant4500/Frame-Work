@@ -1,86 +1,90 @@
-import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import AuthCard from '../components/AuthCard'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { AuthStill } from '../components/auth/AuthStill'
+import { checkEmail, forgotAnswer } from '../components/auth/authRules'
+import { EmailField } from '../components/auth/Field'
+import { Strip } from '../components/auth/Strip'
+import { useFieldNotes } from '../components/auth/useFieldNotes'
+import { useStep } from '../components/auth/useStep'
+import SiteHeader from '../components/site/SiteHeader'
+import { useIsHere } from '../hooks/useIsHere'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { supabase } from '../lib/supabaseClient'
-import { getPasswordResetErrorMessage } from '../utils/passwordReset'
+import '../components/auth/auth.css'
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordPage() {
   usePageTitle('Forgot Password | FrameWork')
-  const [email, setEmail] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [sent, setSent] = useState(false)
-  const submittingRef = useRef(false)
+  const { state } = useLocation()
+  const sentTo = state?.sentTo // once the link is on its way; the browser's back button leads to the form again
+  const mainRef = useStep(sentTo)
+  const [email, setEmail] = useState(state?.email || '')
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (submittingRef.current) return
-    const trimmedEmail = email.trim()
-    if (!trimmedEmail) {
-      setError('Please enter your email address.')
+  return (
+    <div className="site auth-page">
+      <SiteHeader section="/login" />
+      <main ref={mainRef} tabIndex={-1}>
+        {sentTo ? (
+          <AuthStill
+            picture="darkroom"
+            title="Check your email"
+            // The same whether or not there is an account, so that nobody can find out who is a member
+            text={`If there’s an account for ${sentTo}, a link to make a new password is on its way. Look in your spam folder too.`}
+          >
+            <Link to="/login" className="site-button">Back to Login</Link>
+          </AuthStill>
+        ) : (
+          <AskForLink email={email} onEmail={setEmail} />
+        )}
+      </main>
+    </div>
+  )
+}
+
+function AskForLink({ email, onEmail }) {
+  const navigate = useNavigate()
+  const isHere = useIsHere()
+  const [noteOf, refuse] = useFieldNotes({ email })
+  const [answer, setAnswer] = useState(null) // to the last try, with the email it was about
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    const notes = checkEmail({ email })
+    if (notes) {
+      refuse(notes)
       return
     }
-
-    submittingRef.current = true
-    setLoading(true)
-    setError('')
-    try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      })
-      if (resetError) throw resetError
-      setSent(true)
-    } catch (err) {
-      console.error('Password reset request error:', err)
-      setError(getPasswordResetErrorMessage(err))
-    } finally {
-      submittingRef.current = false
-      setLoading(false)
+    setAnswer((current) => current && { ...current, email: null })
+    setBusy(true)
+    const address = email.trim()
+    const { error } = await supabase.auth.resetPasswordForEmail(address, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    }).catch((error) => ({ error }))
+    if (!isHere.current) return
+    if (!error) {
+      navigate('/forgot-password', { state: { sentTo: address } })
+      return
     }
+    console.error('Password reset request error:', error)
+    setBusy(false)
+    const { notes: wrong, message } = forgotAnswer(error)
+    if (wrong) refuse(wrong)
+    else setAnswer({ message, email })
   }
 
   return (
-    <AuthCard title="Forgot Password" subtitle="We'll email you a link to set a new one">
-      {sent ? (
-        // Worded the same whether or not the account exists, so it can't be used to look up members
-        <p role="status" className="text-center text-sm text-white/70 leading-relaxed">
-          If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.
-        </p>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-5" aria-busy={loading}>
-          {error && (
-            <div id="forgot-error" role="alert" className="px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm text-center">
-              {error}
-            </div>
-          )}
-          <div>
-            <label htmlFor="forgot-email" className="block text-sm font-medium text-white/60 mb-2">Email</label>
-            <input
-              id="forgot-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); setError('') }}
-              disabled={loading}
-              placeholder="you@example.com"
-              aria-describedby={error ? 'forgot-error' : undefined}
-              className="w-full px-4 py-3.5 bg-[#1A1A1A] border border-white/10 rounded-xl text-sm text-white placeholder:text-white/40 outline-none transition-all duration-300 focus:border-purple/60 disabled:opacity-60"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3.5 bg-purple text-white font-semibold rounded-xl transition-all duration-300 hover:bg-purple-dark disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6239BF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]"
-          >
-            {loading ? 'Sending...' : 'Send Reset Link'}
-          </button>
-        </form>
-      )}
-      <p className="text-center text-sm mt-8">
-        <Link to="/login" className="text-purple hover:text-purple-light transition-colors font-medium">Back to login</Link>
-      </p>
-    </AuthCard>
+    <AuthStill
+      picture="darkroom"
+      title="Forgot your password?"
+      text="Tell us your email and we’ll send you a link to make a new one."
+      strip={answer && <Strip old={answer.email !== email}>{answer.message}</Strip>}
+      button={busy ? 'Sending…' : 'Send Reset Link'}
+      busy={busy}
+      after={<Link to="/login" className="site-underlined">Back to login</Link>}
+      onSubmit={submit}
+    >
+      <EmailField value={email} note={noteOf('email')} readOnly={busy} onChange={onEmail} />
+    </AuthStill>
   )
 }
+
+export default ForgotPasswordPage

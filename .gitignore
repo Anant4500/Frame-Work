@@ -27,3 +27,6 @@ dist-ssr
 *.sw?
 
 graphify-out/
+
+# Supabase command line
+supabase/.temp

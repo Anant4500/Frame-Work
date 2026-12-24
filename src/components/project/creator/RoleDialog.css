@@ -1,0 +1,119 @@
+/* Every film role by department (RoleDialog.jsx) */
+
+.manage-catalog h2 {
+  padding-right: 52px;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+
+.manage-catalog {
+  display: flex;
+  flex-direction: column;
+  width: 660px;
+  height: min(680px, 100%);
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.manage-catalog input {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  margin: 20px 0 6px;
+  padding: 0 16px;
+  border: 1px solid #8B9291;
+  border-radius: 4px;
+  background: #101514;
+  color-scheme: dark;
+}
+
+.manage-catalog input::placeholder {
+  color: #B4BABA;
+  opacity: 1;
+}
+
+.manage-departments {
+  flex: 1;
+  min-height: 0;
+  padding: 0 4px 24px;
+  margin: 0 -4px;
+  overflow: auto;
+  scrollbar-color: #4F5C5A transparent;
+  scrollbar-width: thin;
+}
+
+.manage-departments h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 16px 0 8px;
+  background: #1B2120;
+  color: #F4CB8E;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.manage-departments button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 12px 6px 0;
+  border-top: 1px solid #2F3B39;
+  font-size: 19px;
+  font-weight: 500;
+  text-align: left;
+  scroll-margin-top: 56px;
+}
+
+.manage-departments button:focus-visible {
+  outline-offset: -2px;
+}
+
+.manage-departments em {
+  color: #D3D7D6;
+  font-size: 16px;
+  font-style: normal;
+  text-decoration: underline;
+  text-decoration-color: #8B9291;
+  text-underline-offset: 4px;
+}
+
+.manage-departments button:hover:not(:disabled) :is(span, em) {
+  color: #FFFFFF;
+  text-decoration-color: currentColor;
+}
+
+.manage-departments button:disabled,
+.manage-departments button:disabled em {
+  color: #8E9795;
+  text-decoration: none;
+  cursor: default;
+}
+
+.manage-departments p {
+  padding: 30px 0;
+  color: #D3D7D6;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .manage-catalog h2 {
+    font-size: 27px;
+  }
+
+  .manage-catalog {
+    height: 86%;
+    padding-bottom: 0;
+  }
+
+  .manage-departments button {
+    font-size: 17px;
+  }
+}

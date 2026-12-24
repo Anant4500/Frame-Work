@@ -1,0 +1,72 @@
+/* A question with two answers (QuestionDialog.jsx); the row of buttons and the red message also serve StatusDialog.jsx */
+
+.manage-question h2 {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.manage-question h2 + p {
+  margin-top: 14px;
+  color: #D9DDDB;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.manage-problem {
+  color: #F0A795;
+  line-height: 1.35;
+}
+
+.manage-problem:not(:empty) {
+  margin-top: 14px;
+}
+
+.manage-answers {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.manage-answers .site-button {
+  flex: 1;
+  padding: 0 14px;
+}
+
+.manage-danger {
+  border-color: #B93A26;
+  background: #B93A26;
+  color: #FFFFFF;
+}
+
+.manage-danger:hover {
+  border-color: #A02F1D;
+  background: #A02F1D;
+}
+
+@media (min-width: 641px) and (max-height: 700px) {
+  .manage-answers {
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .manage-question h2 {
+    font-size: 27px;
+  }
+
+  .manage-answers {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .manage-answers .site-button {
+    padding: 0 8px;
+    font-size: 16px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}

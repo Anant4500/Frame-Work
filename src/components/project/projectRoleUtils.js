@@ -63,41 +63,30 @@ export function getRoleOccupancy(roleObj, applicants = [], options = {}) {
   }
 }
 
-export const STATUS_COLORS = {
-  'Open': 'border-purple text-purple-light bg-purple/10',
-  'In Production': 'border-amber-500/60 text-amber-400 bg-amber-500/10',
-  'Completed': 'border-emerald-500/60 text-emerald-400 bg-emerald-500/10',
-  'Closed': 'border-white/20 text-white/60 bg-white/5',
-}
-
 export const CANONICAL_PROJECT_STATUSES = [
   {
     value: 'OPEN',
     label: 'Open / Actively Recruiting',
     shortLabel: 'Open',
     description: 'Publicly accepting collaborator applications.',
-    colorKey: 'Open',
   },
   {
     value: 'IN_PRODUCTION',
     label: 'In Production',
     shortLabel: 'In Production',
     description: 'Production is underway. Recruitment is closed.',
-    colorKey: 'In Production',
   },
   {
     value: 'COMPLETED',
     label: 'Completed',
     shortLabel: 'Completed',
     description: 'Production finished. Applications are closed.',
-    colorKey: 'Completed',
   },
   {
     value: 'CLOSED',
     label: 'Closed',
     shortLabel: 'Closed',
     description: 'Project is closed. Applications are closed.',
-    colorKey: 'Closed',
   },
 ]
 
@@ -110,4 +99,3 @@ export function formatProjectStatus(rawStatus) {
   if (s === 'CLOSED' || s === 'CANCELLED') return 'Closed'
   return rawStatus
 }
-
