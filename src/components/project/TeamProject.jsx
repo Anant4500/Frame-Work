@@ -7,7 +7,7 @@ import SiteFooter from '../site/SiteFooter'
 import { useNote } from '../site/useNote'
 import { FoldedText } from './FoldedText'
 import { ManageBlank } from './ManageBlank'
-import { isRecruiting, openRoles, ownRoles, storyParagraphs, teamDetails } from './projectPage'
+import { filmDetails, isRecruiting, openRoles, ownRoles, storyParagraphs } from './projectPage'
 import { ProjectFrame } from './ProjectFrame'
 
 const TABS = [
@@ -79,7 +79,7 @@ function Overview({ project }) {
               <dd><Link to={`/profile/${creator.id}`} className="site-underlined">{upperFirst(creator.name)}</Link></dd>
             </div>
           )}
-          {teamDetails(project).map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          {filmDetails(project).map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
         {open > 0 && (
           <p className="manage-openroles">

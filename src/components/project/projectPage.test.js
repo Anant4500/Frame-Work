@@ -1,18 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  hasOpenRoles,
+  filmDetails,
   ownRoles,
-  pairShortRows,
-  projectDetails,
-  projectFacts,
   roleRow,
   rolesSummary,
   scriptPanel,
   storyParagraphs,
-  storySizes,
-  teamDetails,
-  teamMembers,
   visitorStatus,
 } from './projectPage.js'
 
@@ -45,34 +39,9 @@ test('an accepted application counts before a pending one, and other people neve
   assert.equal(visitorStatus({ applicants: null }, ME), null)
 })
 
-test('only filled-in facts and details are listed', () => {
-  assert.deepEqual(projectFacts(project()), [['Location', 'Pune']])
-  assert.deepEqual(projectDetails(project()).map((row) => row.label), ['Location'])
-  const full = project({
-    genre: 'Horror', timeline: 'March', budget: 200000, format: 'Short Film', language: 'English', target: 'Festival',
-    shoot_start_date: '2027-03-03', shoot_end_date: null, tags: ['No VFX'],
-  })
-  assert.deepEqual(projectFacts(full).map(([label]) => label), ['Genre', 'Location', 'Timeline', 'Budget'])
-  assert.deepEqual(projectDetails(full).map((row) => row.label), ['Format', 'Shoot Dates', 'Location', 'Language', 'Budget Range', 'Target', 'Tags'])
-})
-
-test('a short detail without a short neighbour takes the whole line', () => {
-  // s = short, W = wide
-  const paired = (rows) => pairShortRows([...rows].map((c) => ({ wide: c === 'W' }))).map((row) => (row.wide ? 'W' : 's')).join('')
-  assert.equal(paired('sWssWWW'), 'WWssWWW')
-  assert.equal(paired('ssWsWWW'), 'ssWWWWW')
-  assert.equal(paired('sss'), 'ssW')
-  assert.equal(paired('ssss'), 'ssss')
-  assert.equal(paired('Ws'), 'WW')
-  assert.deepEqual(pairShortRows([]), [])
-})
-
-test('a story is split at blank lines and starts smaller when it is long', () => {
+test('a story is split at blank lines', () => {
   assert.deepEqual(storyParagraphs('One\nstill one\r\n\r\n  Two \n \n\nThree\n'), ['One\nstill one', 'Two', 'Three'])
   assert.deepEqual(storyParagraphs(null), [])
-  assert.deepEqual(storySizes('a'.repeat(519))[0], 'brief')
-  assert.deepEqual(storySizes('a'.repeat(520))[0], 'fair')
-  assert.deepEqual(storySizes('a'.repeat(950)), ['full', 'small'])
 })
 
 test('what a visitor can do about a role', () => {
@@ -110,9 +79,6 @@ test('the count beside Roles Needed', () => {
   assert.equal(rolesSummary(project({ status: 'Completed' }), false), 'Project completed')
   assert.equal(rolesSummary(project({ status: 'Closed' }), false), 'Applications closed')
   assert.equal(rolesSummary(project({ rawRoles: [] }), false), 'No open roles')
-  assert.equal(hasOpenRoles(project(), false), true)
-  assert.equal(hasOpenRoles(project({ rawRoles: [role(2, 2, 2)] }), false), false)
-  assert.equal(hasOpenRoles(project({ status: 'Closed' }), false), false)
 })
 
 test('the script panel says why a script is closed, and opens it whenever there is a link', () => {
@@ -128,23 +94,10 @@ test('the script panel says why a script is closed, and opens it whenever there 
   assert.deepEqual(panel({}, null), ['Private Screenplay', true, null])
   assert.deepEqual(panel({}, 'pending'), ['Private Screenplay', true, null])
   assert.deepEqual(panel({}, 'accepted'), ['Read the Script', false, 'retry'])
-  assert.deepEqual(panel(applicants, null), ['Screenplay Protected', true, 'roles'])
+  assert.deepEqual(panel(applicants, null), ['Screenplay Protected', true, null])
   assert.deepEqual(panel(applicants, 'rejected'), ['Screenplay Protected', true, null])
   assert.deepEqual(panel(applicants, 'pending'), ['Read the Script', false, 'retry'])
   assert.deepEqual(panel({ ...applicants, status: 'Closed' }, null), ['Screenplay Protected', true, null])
-})
-
-test('the team starts with the director, then the crew', () => {
-  const own = project({ applicants: [application(1, 'accepted', { location: 'goa' }), application(2, 'pending')] })
-  assert.deepEqual(teamMembers(own, null).map((m) => [m.name, m.line]), [['Rahul', 'Director, Mumbai'], ['Meera', 'Role 1, Goa']])
-
-  const crew = [
-    { id: 'c', name: 'rahul', is_creator: true, roles: ['Creator'] },
-    { id: ME, name: 'meera', avatar: 'p.jpg', is_creator: false, roles: ['Editor', 'Writer'] },
-    { id: 'd', name: 'dev', is_creator: false, roles: ['Actor'] },
-  ]
-  assert.deepEqual(teamMembers(own, crew).map((m) => [m.id, m.line]), [['c', 'Director, Mumbai'], [ME, 'Editor, Writer'], ['d', 'Actor']])
-  assert.deepEqual(teamMembers(project({ creator: null, applicants: null }), null), [])
 })
 
 test('the team reads which roles are their own, each one once', () => {
@@ -155,8 +108,14 @@ test('the team reads which roles are their own, each one once', () => {
   assert.equal(mine(application(1, 'accepted', { applicant_id: 'somebody else' })), 'You’re the Collaborator')
 })
 
-test('the team sees the details that are filled in, with genre and timeline', () => {
-  const rows = teamDetails(project({ genre: 'Drama', timeline: 'March', tags: ['Night', 'Rain'] }))
+test('only the details that are filled in are listed, with genre and timeline', () => {
+  const rows = filmDetails(project({ genre: 'Drama', timeline: 'March', tags: ['Night', 'Rain'] }))
   assert.deepEqual(rows.map((r) => [r.label, r.value]), [['Genre', 'Drama'], ['Location', 'Pune'], ['Tags', 'Night, Rain'], ['Timeline', 'March']])
-  assert.deepEqual(teamDetails(project()).map((r) => r.label), ['Location'])
+  assert.deepEqual(filmDetails(project()).map((r) => r.label), ['Location'])
+  assert.deepEqual(filmDetails(project({ tags: null, location: null })), [])
+  const full = project({
+    genre: 'Horror', timeline: 'March', budget: 200000, format: 'Short Film', language: 'English', target: 'Festival',
+    shoot_start_date: '2027-03-03', shoot_end_date: null, tags: ['No VFX'],
+  })
+  assert.deepEqual(filmDetails(full).map((r) => r.label), ['Genre', 'Format', 'Shoot Dates', 'Location', 'Language', 'Budget Range', 'Target', 'Tags', 'Timeline'])
 })

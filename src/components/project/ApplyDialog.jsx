@@ -24,7 +24,7 @@ export function ApplyDialog({ roleName, projectTitle, message, error, sending, o
           ×
         </button>
         <h2 id="apply-title">Apply as {roleName}</h2>
-        <p className="project-dim">for {projectTitle}</p>
+        <p>for {projectTitle}</p>
         <label htmlFor="apply-message">Your Message *</label>
         <textarea
           id="apply-message"

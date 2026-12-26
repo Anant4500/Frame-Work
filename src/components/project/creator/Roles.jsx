@@ -1,6 +1,7 @@
 import { shortRole } from '../../home/cardText'
 import { positionsText, roleRows } from './creatorPage'
 import { ManageBlank } from '../ManageBlank'
+import { RolePlaces } from '../RolePlaces'
 
 /**
  * Every role with how many of its places are filled
@@ -47,14 +48,7 @@ function Role({ row, onReview }) {
           )}
         </p>
       </div>
-      <div className="manage-filled">
-        {filled === null ? 'Occupancy unavailable' : (
-          <>
-            {filled} of {needed} filled
-            <span aria-hidden="true"><i style={{ width: `${Math.min(100, (filled / needed) * 100)}%` }} /></span>
-          </>
-        )}
-      </div>
+      <RolePlaces needed={needed} filled={filled} unknown="Occupancy unavailable" />
     </li>
   )
 }

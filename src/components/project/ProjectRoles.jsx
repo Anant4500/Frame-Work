@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { shortRole } from '../home/cardText'
 import { roleRow, rolesSummary } from './projectPage'
 import { RolePlaces } from './RolePlaces'
 import { withdrawApplication } from './withdrawApplication'
@@ -6,18 +7,16 @@ import { withdrawApplication } from './withdrawApplication'
 /** Roles Needed: one row per role, with whatever this visitor can do about it */
 export function ProjectRoles({ project, userId, applicationsError, retrying, onRetry, onApply, onWithdrawFinished }) {
   const rows = project.rawRoles.map((role) => roleRow(role, project, userId, applicationsError))
-  const layout = rows.length > 4 ? 'columns' : rows.length === 4 ? 'four' : undefined
-
   return (
     <section className="project-roles" id="roles" aria-labelledby="roles-title">
-      <div className="project-bar">
-        <h2 id="roles-title" className="project-heading" tabIndex={-1}>Roles Needed</h2>
-        <p>{rolesSummary(project, applicationsError)}</p>
+      <div className="manage-head">
+        <h2 id="roles-title" tabIndex={-1}>Roles Needed</h2>
+        {rows.length > 0 && <p>{rolesSummary(project, applicationsError)}</p>}
       </div>
       {rows.length === 0 ? (
-        <p className="project-noroles">No roles are currently open for this project.</p>
+        <p className="project-quiet">No roles are currently open for this project.</p>
       ) : (
-        <ul className="project-rows" data-layout={layout}>
+        <ul>
           {rows.map((row) => (
             <RoleRow
               key={row.id}
@@ -63,70 +62,65 @@ function RoleRow({ row, retrying, onRetry, onApply, onWithdrawFinished }) {
     setAsking(false)
   }
 
-  const className = ['project-row', row.faded && 'is-faded', confirming && 'is-asking'].filter(Boolean).join(' ')
+  const className = ['project-role', row.faded && 'is-faded', confirming && 'is-asking'].filter(Boolean).join(' ')
   const questionId = `withdraw-question-${row.id}`
 
   return (
     <li className={className} id={`role-${row.id}`} tabIndex={-1}>
-      <h3>{row.name}</h3>
+      <div>
+        <h3>{shortRole(row.name)}</h3>
+        {confirming
+          ? <p id={questionId}>Withdraw this application? You won’t be able to apply for this role again.</p>
+          : row.level && <p>{row.level}</p>}
+      </div>
+      {!confirming && <RolePlaces needed={row.needed} filled={row.filled} unknown="Availability unavailable" />}
       {confirming ? (
-        <>
-          <p className="project-row-facts" id={questionId}>
-            Withdraw this application? You won’t be able to apply for this role again.
-          </p>
-          <div className="project-row-end" onKeyDown={(e) => e.key === 'Escape' && keep()}>
+        <div className="project-role-end" onKeyDown={(e) => e.key === 'Escape' && keep()}>
+          <button
+            type="button"
+            className="site-button site-button--line"
+            autoFocus
+            aria-describedby={questionId}
+            aria-disabled={withdrawing}
+            onClick={keep}
+          >
+            Keep it
+          </button>
+          <button type="button" className="site-button" aria-disabled={withdrawing} onClick={withdraw}>
+            {withdrawing ? 'Withdrawing…' : 'Yes, withdraw'}
+          </button>
+        </div>
+      ) : (
+        <div className="project-role-end">
+          {row.note && <span className={row.highlight ? 'is-mine' : undefined}>{row.note}</span>}
+          {row.action === 'apply' && (
+            <button type="button" className="site-button" aria-label={`Apply as ${row.name}`} onClick={() => onApply(row)}>
+              Apply
+            </button>
+          )}
+          {row.action === 'withdraw' && (
             <button
               type="button"
               className="site-button site-button--line"
-              autoFocus
-              aria-describedby={questionId}
-              aria-disabled={withdrawing}
-              onClick={keep}
+              aria-label={`Withdraw application for ${row.name}`}
+              onClick={() => setAsking(true)}
+              ref={withdrawRef}
             >
-              Keep it
+              Withdraw
             </button>
-            <button type="button" className="site-button" aria-disabled={withdrawing} onClick={withdraw}>
-              {withdrawing ? 'Withdrawing…' : 'Yes, withdraw'}
+          )}
+          {row.action === 'retry' && (
+            <button
+              type="button"
+              className="site-button site-button--line"
+              aria-label={`Retry loading ${row.name}`}
+              aria-disabled={retrying}
+              onClick={() => !retrying && onRetry()}
+            >
+              {retrying ? 'Retrying…' : 'Retry'}
             </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="project-row-facts">
-            {row.level && <span>{row.level}</span>}
-            <RolePlaces needed={row.needed} filled={row.filled} unknown="Availability unavailable" />
-          </div>
-          <div className="project-row-end">
-            {row.note && <span className={row.highlight ? 'project-row-note is-mine' : 'project-row-note'}>{row.note}</span>}
-            {row.action === 'apply' && (
-              <button type="button" className="site-button" aria-label={`Apply as ${row.name}`} onClick={() => onApply(row)}>
-                Apply
-              </button>
-            )}
-            {row.action === 'withdraw' && (
-              <button
-                type="button"
-                className="site-button site-button--line"
-                aria-label={`Withdraw application for ${row.name}`}
-                onClick={() => setAsking(true)}
-                ref={withdrawRef}
-              >
-                Withdraw
-              </button>
-            )}
-            {row.action === 'retry' && (
-              <button
-                type="button"
-                className="site-button site-button--line"
-                aria-label={`Retry loading ${row.name}`}
-                aria-disabled={retrying}
-                onClick={() => !retrying && onRetry()}
-              >
-                {retrying ? 'Retrying…' : 'Retry'}
-              </button>
-            )}
-          </div>
-        </>
+          )}
+        </div>
       )}
     </li>
   )
