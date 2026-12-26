@@ -37,12 +37,12 @@ function Film({ film, eager }) {
   const path = `/project/${film.id}`
   return (
     <li>
-      <h2><Link to={path}>{film.title}</Link></h2>
+      <h2><Link to={path} state={{ own: true }}>{film.title}</Link></h2>
       <div className="desk-poster">
         <FilmPoster film={film} eager={eager} />
         <p className="desk-strip">
           <Link to={`${path}?edit=true`} aria-label={`Edit ${film.title}`}>Edit</Link>
-          <Link to={`${path}/team-chat`} aria-label={`Team Chat of ${film.title}`}>
+          <Link to={`${path}?tab=chat`} aria-label={`Team Chat of ${film.title}`}>
             <span className="desk-long">Team </span>Chat
           </Link>
         </p>

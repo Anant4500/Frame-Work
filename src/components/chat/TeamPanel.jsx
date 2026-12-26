@@ -5,7 +5,7 @@ import { PhotoOrInitial } from '../site/PhotoOrInitial'
 import { faceColour, findPeople, rolesText } from './chatPage'
 
 /** Everybody on the film, with a field to find one of them */
-export function TeamPanel({ members, isCreator }) {
+export function TeamPanel({ members }) {
   const [search, setSearch] = useState('')
   const found = findPeople(members, search)
 
@@ -37,7 +37,6 @@ export function TeamPanel({ members, isCreator }) {
           </li>
         ))}
         {found.length === 0 && <li className="chat-nobody" role="status">Nobody on the team matches that.</li>}
-        {members.length === 1 && isCreator && <li className="chat-nobody">People you accept will show up here.</li>}
       </ul>
     </section>
   )

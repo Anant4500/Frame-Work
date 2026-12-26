@@ -1,13 +1,13 @@
 /**
  * The script half of a screen
- * @param panel - from scriptPanel() or creatorScriptPanel(); says what this person sees
+ * @param panel - from scriptPanel(); says what this person sees
  * @param link - the address of the script
  * @param reader - from useScriptReader()
  */
-export function ProjectScript({ panel, link, reader, onSeeRoles, onUpload }) {
+export function ProjectScript({ panel, link, reader, onSeeRoles }) {
   return (
     <div className="project-script" id="script">
-      <ScriptDrawing locked={panel.locked} blank={panel.action === 'upload'} />
+      <ScriptDrawing locked={panel.locked} />
       <div className="project-script-text">
         <h2 id="script-title" className="project-heading" tabIndex={-1}>{panel.title}</h2>
         <p>{panel.text}</p>
@@ -15,7 +15,7 @@ export function ProjectScript({ panel, link, reader, onSeeRoles, onUpload }) {
           <div className="project-actions">
             <button type="button" className="site-button" onClick={reader.preview}>Preview Script</button>
             <a className="site-button site-button--line" href={link} target="_blank" rel="noopener noreferrer" onClick={reader.openInTab}>
-              {panel.openLabel || 'Open Full Screen'}
+              Open Full Screen
             </a>
           </div>
         )}
@@ -36,23 +36,18 @@ export function ProjectScript({ panel, link, reader, onSeeRoles, onUpload }) {
             <button type="button" className="site-button" onClick={onSeeRoles}>View Open Roles</button>
           </div>
         )}
-        {panel.action === 'upload' && (
-          <div className="project-actions">
-            <button type="button" className="site-button" onClick={onUpload}>Upload Script</button>
-          </div>
-        )}
       </div>
     </div>
   )
 }
 
-function ScriptDrawing({ locked, blank }) {
+function ScriptDrawing({ locked }) {
   return (
     <svg className="project-script-drawing" aria-hidden="true" viewBox="0 0 330 370" preserveAspectRatio="xMinYMid meet">
       <rect x="52" y="22" width="226" height="322" rx="4" fill="#8F2E21" transform="rotate(5 165 183)" />
       <g transform="rotate(-3 150 183)">
         <rect x="32" y="16" width="226" height="322" rx="4" fill="#F0F1EF" />
-        {!blank && <WrittenLines />}
+        <WrittenLines />
         <circle cx="52" cy="66" r="6" fill="#E5AE63" />
         <circle cx="52" cy="178" r="6" fill="#E5AE63" />
         <circle cx="52" cy="290" r="6" fill="#E5AE63" />

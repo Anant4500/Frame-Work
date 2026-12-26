@@ -1,0 +1,319 @@
+/*
+ * Somebody who applied (Applicant.jsx): one line of a list with the class "desk-list", and the window with the whole
+ * application. The page sets --text, --name, --quiet and --line.
+ */
+
+.desk-list > li {
+  display: grid;
+  grid-template: 'face who view answer' minmax(48px, auto) / auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 clamp(12px, 1.1vw, 24px);
+  padding: 11.5px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text);
+  line-height: 1.4;
+}
+
+.desk-face {
+  display: grid;
+  grid-area: face;
+  grid-template: 100% / 100%;
+  flex: none;
+  place-items: center;
+  width: var(--face, clamp(44px, 2.87vw, 68px));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #31605B;
+  font-size: calc(var(--face, clamp(44px, 2.87vw, 68px)) * .39);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.desk-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.desk-who {
+  grid-area: who;
+  min-width: 0;
+}
+
+.desk-who h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.desk-who p {
+  color: var(--quiet);
+}
+
+.desk-view {
+  grid-area: view;
+  white-space: nowrap;
+}
+
+.desk-decision {
+  display: flex;
+  grid-area: answer;
+  align-items: center;
+  gap: clamp(12px, 1.2vw, 26px);
+}
+
+.desk-decision p {
+  color: #F4CB8E;
+}
+
+.desk-decision .site-button {
+  min-width: calc(var(--text) * 6);
+  min-height: calc(var(--text) * 2.67);
+  padding: 0 14px;
+  font-size: var(--text);
+}
+
+.desk-answer {
+  grid-area: answer;
+  min-width: 100px;
+  color: var(--quiet);
+  text-align: right;
+}
+
+.desk-answer[data-status='accepted'] {
+  color: #F4CB8E;
+}
+
+/* Too narrow for one line: View Application stands under the name */
+@container (max-width: 489px) {
+  .desk-list > li {
+    grid-template:
+      'face who answer' auto
+      'face view answer' auto
+      / auto minmax(0, 1fr) auto;
+  }
+
+  .desk-view {
+    justify-self: start;
+  }
+}
+
+/* ---------- one application, in a window ---------- */
+
+.mine-application .site-dialog-box {
+  display: flex;
+  flex-direction: column;
+  width: 600px;
+  padding: 32px 38px 36px;
+  overflow: hidden;
+  background: #151918;
+  box-shadow: 0 0 0 1px #2F3B39;
+}
+
+.mine-application-from {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  padding: 0 44px 24px 0;
+}
+
+.mine-application-from > div {
+  min-width: 0;
+}
+
+.mine-application-from h2 {
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.mine-application :is(.mine-application-from p, dt, dd span, .mine-application-none) {
+  color: #A9B0AF;
+}
+
+.mine-application-from p {
+  margin-top: 2px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.mine-application .desk-face {
+  --face: 56px;
+}
+
+/* A long message scrolls here, so the buttons below stay in sight */
+.mine-application-text {
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid #2F3B39;
+  scrollbar-color: #3A4443 transparent;
+}
+
+.mine-application-for {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 0;
+  border-bottom: 1px solid #2F3B39;
+}
+
+.mine-application-for .mine-poster {
+  flex: none;
+  width: 72px;
+  border-radius: 3px;
+}
+
+.mine-application-for dl {
+  min-width: 0;
+}
+
+.mine-application dt {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.mine-application dd {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mine-application dd span {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.mine-application dd + dt {
+  margin-top: 10px;
+}
+
+.mine-application a:not(.site-underlined):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:is(.mine-application-message, .mine-application-none) {
+  margin-top: 20px;
+  line-height: 1.55;
+}
+
+.mine-application-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.mine-application-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 14px;
+  padding-bottom: 4px;
+}
+
+.mine-application-answer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.mine-application-answer p {
+  flex-basis: 100%;
+  color: #F4CB8E;
+}
+
+.mine-application-answer .site-button {
+  flex: 1;
+}
+
+.mine-application-for .mine-poster--none span {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .desk-list > li {
+    gap: 0 12px;
+    padding: 8px 0;
+    font-size: 15px;
+  }
+
+  .desk-view {
+    padding: 4px 0;
+  }
+
+  .desk-who h3 {
+    margin-bottom: -2px;
+  }
+
+  .desk-decision button {
+    min-height: 44px;
+  }
+
+  .desk-decision .site-button {
+    min-width: 86px;
+    padding: 0 10px;
+  }
+
+  /* the application takes the whole screen */
+  .mine-application .site-dialog-box {
+    width: 100%;
+    height: 100%;
+    padding: 24px 20px 20px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mine-application-from {
+    padding-bottom: 20px;
+  }
+
+  .mine-application-from h2 {
+    font-size: 25px;
+  }
+
+  .mine-application-text {
+    flex: 1;
+  }
+
+  .mine-application-links > * {
+    padding: 8px 0;
+  }
+
+  .mine-application-answer {
+    margin-top: 14px;
+  }
+}
+
+/* Very narrow phones: the answer gets a line of its own */
+@container (max-width: 305px) {
+  .desk-list > li {
+    grid-template: 'face who' auto 'face view' auto 'face answer' auto / auto minmax(0, 1fr);
+  }
+
+  .desk-answer {
+    text-align: left;
+  }
+}
+
+/* ---------- phones held sideways, and very low windows ---------- */
+
+@media (max-height: 480px) {
+  .mine-application .site-dialog-box {
+    display: block;
+    overflow: auto;
+  }
+
+  .mine-application-text {
+    overflow: visible;
+  }
+}

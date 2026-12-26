@@ -1,16 +1,25 @@
 // What the creator's project page says and allows, kept apart from how it looks. No React here, so it can be tested alone.
-import { countText } from '../../explore/exploreFilters.js'
 import { upperFirst } from '../../home/cardText.js'
 import { detailRows, isRecruiting } from '../projectPage.js'
 import { getRoleOccupancy } from '../projectRoleUtils.js'
 
-const TABS = ['overview', 'roles', 'applications', 'team']
+export const TABS = [
+  { id: 'overview', name: 'Overview' },
+  { id: 'roles', name: 'Roles & Applications' },
+  { id: 'chat', name: 'Team Chat' },
+  { id: 'edit', name: 'Edit' },
+]
+
+/** Where the tabs that used to have an address of their own are now; notifications still lead to "applications" */
+const OLD_TABS = { applications: 'roles', team: 'chat' }
 
 /** The tab that an address like "?tab=Applications" asks for, or null */
 export function tabFrom(value) {
   const tab = (value || '').toLowerCase()
-  return TABS.includes(tab) ? tab : null
+  return OLD_TABS[tab] || TABS.find(({ id }) => id === tab)?.id || null
 }
+
+export const statusText = (project) => (isRecruiting(project) ? 'Open, taking applications' : project.status)
 
 const applicantsOf = (project, status) => (project.applicants || []).filter((a) => a.status === status)
 
@@ -54,24 +63,9 @@ export function positionsText(project, failed) {
   return `${filled} of ${needed} positions filled`
 }
 
-/** The four tabs with the short line under each name. `hot` asks for the creator's attention. */
-export function manageTabs(project, { failed, loading }) {
-  const { filled, needed } = positions(project)
-  const received = project.applicants?.length || 0
-  const waiting = applicantsOf(project, 'pending').length
-  const team = applicantsOf(project, 'accepted').length
-  const unknown = loading ? 'Loading' : failed ? 'Unavailable' : null
-  const applications = waiting ? `${waiting} to review` : received ? `${received} received` : 'None yet'
-  return [
-    { id: 'overview', name: 'Overview', about: 'Story, script' },
-    { id: 'roles', name: 'Roles', about: failed ? 'Unavailable' : needed ? `${filled} of ${needed} filled` : 'None yet' },
-    { id: 'applications', name: 'Applications', about: unknown || applications, hot: !unknown && waiting > 0 },
-    { id: 'team', name: 'Team', about: unknown || (team ? countText(team, 'member') : 'None yet') },
-  ]
-}
-
-/** The rows of Project Details in the order the creator sees them, with the field of the edit window that fills each one */
+/** The rows of Project Details in the order the creator sees them, with the field under Edit that fills each one */
 const DETAIL_FIELDS = {
+  'Genre': 'edit-genre',
   'Format': 'edit-format',
   'Language': 'edit-language',
   'Shoot Dates': 'edit-shoot-start',
@@ -83,29 +77,18 @@ const DETAIL_FIELDS = {
 
 /** Every row of Project Details; the creator can add the missing ones */
 export function creatorDetails(project) {
-  const rows = detailRows(project)
+  const rows = [{ label: 'Genre', value: project.genre }, ...detailRows(project)]
   return Object.entries(DETAIL_FIELDS).map(([label, field]) => {
-    const row = rows.find((r) => r.label === label)
-    const missing = !row.value && !row.tags?.length
-    // On a phone, two short ones share a line
-    return { ...row, field, missing, wide: label === 'Budget Range' ? !missing && row.value.length > 16 : row.wide }
+    const { value, tags } = rows.find((row) => row.label === label)
+    return { label, field, value: (tags ? tags.join(', ') : value) || '' }
   })
 }
 
-/** What the creator sees about the script; the same kind of panel as scriptPanel() makes for visitors */
-export function creatorScriptPanel(project, hasLink) {
-  if (!project.script_url) {
-    return { title: 'No Script Yet', text: 'No script has been uploaded for this project yet.', action: 'upload' }
-  }
-  if (!hasLink) {
-    return { title: 'Script', text: "We couldn't open the script just now.", action: 'retry' }
-  }
-  return {
-    title: 'Script',
-    text: 'Your screenplay is attached. You can preview or open the file here.',
-    action: 'read',
-    openLabel: 'Open Script',
-  }
+/** Who may read the script, in one line */
+export const READERS = {
+  ACCEPTED_TEAM: 'Only the team can read it.',
+  APPLICANTS: 'The team and applicants can read it.',
+  PUBLIC: 'Everybody can read it.',
 }
 
 // ---------- applications ----------
@@ -172,44 +155,6 @@ export function afterDecision(project, application, decision) {
     }),
     rawRoles: project.rawRoles.map((r) => (r === role ? { ...r, positions_filled: filled } : r)),
   }
-}
-
-// ---------- team ----------
-
-const MOST_CARDS = 4
-
-/**
- * The team and the places that are still empty. Up to four are drawn as large cards, one per place;
- * more become a list, where the empty places of a role share one line.
- */
-export function teamSeats(project) {
-  const members = applicantsOf(project, 'accepted').map((a) => ({
-    id: a.id,
-    personId: a.applicant_id,
-    name: upperFirst(a.name),
-    photo: a.avatar,
-    line: [a.role, upperFirst(a.location)].filter(Boolean).join(', '),
-  }))
-  const roles = roleRows(project, false).filter((row) => row.left > 0)
-  const openCount = roles.reduce((sum, row) => sum + row.left, 0)
-  const layout = members.length + openCount > MOST_CARDS ? 'lines' : 'cards'
-  const recruiting = isRecruiting(project)
-  const oneLine = recruiting ? 'Open position' : 'Not filled'
-
-  const open = layout === 'cards'
-    ? roles.flatMap((row) => Array.from({ length: row.left }, (_, i) => ({
-        id: `${row.id}-${i}`, name: row.name, line: oneLine, waiting: i === 0 ? row.waiting : 0,
-      })))
-    : roles.map((row) => ({
-        id: row.id,
-        name: row.name,
-        line: row.left === 1 ? oneLine : recruiting ? countText(row.left, 'open position') : `${row.left} not filled`,
-        waiting: row.waiting,
-      }))
-  const openText = openCount === 0
-    ? ''
-    : `${countText(openCount, 'position')} ${openCount === 1 ? 'is' : 'are'} ${recruiting ? 'still open' : 'not filled'}.`
-  return { layout, members, open, openText }
 }
 
 // ---------- deleting ----------

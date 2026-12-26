@@ -5,18 +5,16 @@ import {
   afterDecision,
   countByStatus,
   creatorDetails,
-  creatorScriptPanel,
   deleteWarning,
   filterApplications,
   isRoleFull,
-  manageTabs,
   noApplicationsText,
   positionsText,
   rivalsFor,
   roleNames,
   roleRows,
+  statusText,
   tabFrom,
-  teamSeats,
 } from './creatorPage.js'
 
 const role = (id, name, needed, filled, level) => ({ id, role: name, positions_needed: needed, positions_filled: filled, experience_level: level })
@@ -36,26 +34,17 @@ const project = (extra) => ({
   ],
   ...extra,
 })
-const ready = { failed: false, loading: false }
-
 test('the address chooses the tab in any letter case, and nonsense chooses none', () => {
-  assert.equal(tabFrom('Applications'), 'applications')
+  assert.equal(tabFrom('Edit'), 'edit')
+  assert.equal(tabFrom('Applications'), 'roles')
+  assert.equal(tabFrom('team'), 'chat')
   assert.equal(tabFrom('nothing'), null)
   assert.equal(tabFrom(null), null)
 })
 
-test('tabs say what is inside', () => {
-  assert.deepEqual(manageTabs(project(), ready).map((t) => t.about), ['Story, script', '2 of 5 filled', '3 to review', '2 members'])
-  assert.deepEqual(manageTabs(project({ rawRoles: [], applicants: [] }), ready).map((t) => t.about), ['Story, script', 'None yet', 'None yet', 'None yet'])
-  const reviewed = project({ applicants: [application(12, 2, 'Sana', 'accepted')] })
-  assert.deepEqual(manageTabs(reviewed, ready).slice(2).map((t) => t.about), ['1 received', '1 member'])
-})
-
-test('only waiting applications ask for attention', () => {
-  assert.equal(manageTabs(project(), ready)[2].hot, true)
-  assert.equal(manageTabs(project({ applicants: [] }), ready)[2].hot, false)
-  assert.equal(manageTabs(project({ applicants: null }), { failed: true }).slice(1).every((t) => t.about === 'Unavailable' && !t.hot), true)
-  assert.deepEqual(manageTabs(project({ applicants: null }), { loading: true }).slice(2).map((t) => t.about), ['Loading', 'Loading'])
+test('only an open project takes applications', () => {
+  assert.equal(statusText(project()), 'Open, taking applications')
+  assert.equal(statusText(project({ status: 'In Production' })), 'In Production')
 })
 
 test('role rows count places and waiting people', () => {
@@ -68,19 +57,12 @@ test('role rows count places and waiting people', () => {
   assert.equal(positionsText(project(), true), 'Capacity unavailable')
 })
 
-test('project details list every row and mark the missing ones', () => {
-  const rows = creatorDetails(project({ budget_min: 100, budget_max: null, language: 'Hindi' }))
-  assert.deepEqual(rows.map((r) => r.label), ['Format', 'Language', 'Shoot Dates', 'Location', 'Budget Range', 'Target', 'Tags'])
-  assert.deepEqual(rows.filter((r) => r.missing).map((r) => r.label), ['Format', 'Shoot Dates', 'Target', 'Tags'])
-  assert.equal(rows[4].wide, false)
-  assert.equal(creatorDetails(project({ budget_min: 2000000, budget_max: 5000000 }))[4].wide, true)
-  assert.equal(creatorDetails(project({ tags: ['Night'] }))[6].missing, false)
-})
-
-test('the script can be uploaded, read or tried again', () => {
-  assert.equal(creatorScriptPanel(project(), false).action, 'upload')
-  assert.equal(creatorScriptPanel(project({ script_url: 'c/a.pdf' }), true).action, 'read')
-  assert.equal(creatorScriptPanel(project({ script_url: 'c/a.pdf' }), false).action, 'retry')
+test('project details list every row, also the empty ones', () => {
+  const rows = creatorDetails(project({ genre: 'Drama', budget_min: 100, budget_max: null, language: 'Hindi', tags: ['Night', 'Rain'] }))
+  assert.deepEqual(rows.map((r) => r.label), ['Genre', 'Format', 'Language', 'Shoot Dates', 'Location', 'Budget Range', 'Target', 'Tags'])
+  assert.deepEqual(rows.filter((r) => !r.value).map((r) => [r.label, r.field]), [['Format', 'edit-format'], ['Shoot Dates', 'edit-shoot-start'], ['Target', 'edit-target']])
+  assert.equal(rows.at(-1).value, 'Night, Rain')
+  assert.equal(creatorDetails(project()).at(-1).value, '')
 })
 
 test('applications can be filtered by status and role', () => {
@@ -127,23 +109,6 @@ test('an application for a role that was removed has no places to fill', () => {
   assert.equal(isRoleFull(p, lost), false)
   assert.deepEqual(rivalsFor(p, lost), [])
   assert.equal(afterDecision(p, lost, 'accept').applicants[0].status, 'accepted')
-})
-
-test('a small team gets a card for every place, a larger one a line for every role', () => {
-  const small = teamSeats(project({ rawRoles: [role(2, 'Actor', 3, 1), role(3, 'Writer', 1, 1)] }))
-  assert.equal(small.layout, 'cards')
-  assert.deepEqual(small.members.map((m) => [m.name, m.line]), [['Sana', 'Actor, Pune'], ['Isha', 'Writer, Pune']])
-  assert.deepEqual(small.open.map((o) => [o.name, o.line, o.waiting]), [['Actor', 'Open position', 1], ['Actor', 'Open position', 0]])
-  assert.equal(small.openText, '2 positions are still open.')
-
-  const large = teamSeats(project())
-  assert.equal(large.layout, 'lines')
-  assert.deepEqual(large.open.map((o) => [o.name, o.line, o.waiting]), [['Editor', 'Open position', 2], ['Actor', '2 open positions', 1]])
-
-  const closed = teamSeats(project({ status: 'Closed' }))
-  assert.deepEqual(closed.open.map((o) => o.line), ['Not filled', '2 not filled'])
-  assert.equal(closed.openText, '3 positions are not filled.')
-  assert.equal(teamSeats(project({ rawRoles: [] })).openText, '')
 })
 
 test('the delete warning names what goes', () => {
