@@ -1,12 +1,9 @@
 // What My Projects and the Dashboard say, kept apart from how it looks. No React here, so it can be tested alone.
 import { shortRole, upperFirst } from '../home/cardText.js'
-import { isRecruiting } from '../project/projectPage.js'
 import { formatProjectStatus } from '../project/projectRoleUtils.js'
 import { toApplicant } from '../project/toApplicant.js'
 
 const newestFirst = (a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))
-
-const sentence = (text) => upperFirst(text.toLowerCase())
 
 // ---------- the creator's films ----------
 
@@ -98,11 +95,16 @@ export function openApplications(applications) {
   return [...others.filter((a) => a.status === 'pending'), ...others.filter((a) => a.status !== 'pending')]
 }
 
-/** What a film you joined is doing now */
-export const filmStage = (film) => (isRecruiting(film) ? 'Still recruiting' : sentence(film.status))
-
 /** What became of your own application */
 export const OWN_ANSWERS = { pending: 'Waiting for an answer', rejected: 'Not selected', withdrawn: 'You withdrew' }
+
+/** The Dashboard's list of roles: one part for every answer, and what it says when there is nothing in it */
+export const ROLE_TABS = [
+  { status: 'pending', name: 'Applied', none: 'You’re not waiting for an answer right now.' },
+  { status: 'accepted', name: 'Accepted', none: 'No creator has accepted you yet.' },
+  { status: 'rejected', name: 'Rejected', none: 'Nobody has turned you down.' },
+  { status: 'withdrawn', name: 'Withdrawn', none: 'You haven’t withdrawn any application.' },
+]
 
 // ---------- both ----------
 

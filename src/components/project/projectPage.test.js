@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   hasOpenRoles,
+  ownRoles,
   pairShortRows,
   projectDetails,
   projectFacts,
@@ -10,6 +11,7 @@ import {
   scriptPanel,
   storyParagraphs,
   storySizes,
+  teamDetails,
   teamMembers,
   visitorStatus,
 } from './projectPage.js'
@@ -143,4 +145,18 @@ test('the team starts with the director, then the crew', () => {
   ]
   assert.deepEqual(teamMembers(own, crew).map((m) => [m.id, m.line]), [['c', 'Director, Mumbai'], [ME, 'Editor, Writer'], ['d', 'Actor']])
   assert.deepEqual(teamMembers(project({ creator: null, applicants: null }), null), [])
+})
+
+test('the team reads which roles are their own, each one once', () => {
+  const mine = (...applicants) => ownRoles(project({ applicants }), ME)
+  assert.equal(mine(application(1, 'accepted', { role: 'Director of Photography (DP) / Cinematographer' }), application(2, 'pending')), 'You’re the Director of Photography')
+  assert.equal(mine(application(1, 'accepted'), application(2, 'accepted'), application(2, 'accepted')), 'You’re Role 1 and Role 2')
+  assert.equal(mine(application(1, 'accepted'), application(2, 'accepted'), application(3, 'accepted')), 'You’re Role 1, Role 2 and Role 3')
+  assert.equal(mine(application(1, 'accepted', { applicant_id: 'somebody else' })), 'You’re the Collaborator')
+})
+
+test('the team sees the details that are filled in, with genre and timeline', () => {
+  const rows = teamDetails(project({ genre: 'Drama', timeline: 'March', tags: ['Night', 'Rain'] }))
+  assert.deepEqual(rows.map((r) => [r.label, r.value]), [['Genre', 'Drama'], ['Location', 'Pune'], ['Tags', 'Night, Rain'], ['Timeline', 'March']])
+  assert.deepEqual(teamDetails(project()).map((r) => r.label), ['Location'])
 })

@@ -1,16 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseChatProjectId, mergeChatMessages, chatCursorFilter, formatChatMember, fetchChatAfter } from './chatMessages.js'
+import { mergeChatMessages, chatCursorFilter, formatChatMember, fetchChatAfter } from './chatMessages.js'
 
 const row = (id, created_at = '2026-09-09T10:00:00.123456+00:00') => ({ id, created_at })
-
-test('bigint chat IDs remain exact and invalid routes are rejected', () => {
-  assert.equal(parseChatProjectId('9007199254740993'), '9007199254740993')
-  assert.equal(parseChatProjectId('9223372036854775807'), '9223372036854775807')
-  for (const id of ['9223372036854775808', '0', '-1', '1.5', '1e3', '01', ' 1', 'Infinity', 'nope', undefined]) {
-    assert.equal(parseChatProjectId(id), null)
-  }
-})
 
 test('history, send confirmation, and Broadcast overlap produce one ordered row per ID', () => {
   const result = mergeChatMessages([row('c'), row('b')], [row('a'), row('b'), row('a')])

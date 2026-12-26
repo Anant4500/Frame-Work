@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { shortRole } from '../home/cardText'
-import { ApplicationDialog } from './ApplicationDialog'
 import { FilmPoster } from './FilmPoster'
-import { formatDay, OWN_ANSWERS } from './minePage'
+import { OWN_ANSWERS } from './minePage'
+import { OwnApplicationDialog } from './OwnApplicationDialog'
 import { ShortList } from './ShortList'
 import { TeamChatLink } from './TeamChatLink'
 import { showWithdrawal, useWithdraw } from './useWithdraw'
@@ -31,7 +31,7 @@ function JoinedFilm({ film }) {
     <>
       <FilmPoster film={film} />
       <div>
-        <h3><Link to={`/project/${film.id}`}>{film.title}</Link></h3>
+        <h3><Link to={`/project/${film.id}`} state={{ own: true }}>{film.title}</Link></h3>
         <p>as <strong>{film.role}</strong></p>
         <p className="desk-links"><TeamChatLink film={film} className="site-underlined" /></p>
       </div>
@@ -42,7 +42,6 @@ function JoinedFilm({ film }) {
 function Applied({ applications, list, say }) {
   const [reading, setReading] = useState(null)
   const titleRef = useRef(null)
-  const day = reading && formatDay(reading.created_at, 'long')
   return (
     <section aria-labelledby="applied-title">
       <h2 id="applied-title" tabIndex={-1} ref={titleRef}>Roles you applied for</h2>
@@ -58,19 +57,7 @@ function Applied({ applications, list, say }) {
           />
         )}
       />
-      {reading && (
-        <ApplicationDialog
-          title="Your application"
-          facts={day && `You applied on ${day}`}
-          film={reading.film}
-          by={reading.film.creatorId
-            ? <Link to={`/profile/${reading.film.creatorId}`}>{reading.film.creatorName}</Link>
-            : reading.film.creatorName}
-          role={reading.role}
-          message={reading.message}
-          onClose={() => setReading(null)}
-        />
-      )}
+      {reading && <OwnApplicationDialog application={reading} onClose={() => setReading(null)} />}
     </section>
   )
 }

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Applicant, ApplicantDialog } from '../../mine/Applicant'
 import { withRepeats } from '../../mine/minePage'
 import { APPLICATION_STATUSES, countByStatus, filterApplications, noApplicationsText, roleNames } from './creatorPage'
-import { ManageBlank, ManageWaiting } from './ManageBlank'
+import { ManageBlank, ManageWaiting } from '../ManageBlank'
 
 const ANSWERS = { accepted: 'Accepted', rejected: 'Rejected', withdrawn: 'Withdrawn' }
 

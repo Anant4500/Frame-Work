@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 export function TeamChatLink({ film, className }) {
   return (
     <Link
-      to={`/project/${film.id}/team-chat`}
+      to={`/project/${film.id}?tab=chat`}
       className={className}
       aria-label={`Team Chat of ${film.title}`}
     >

@@ -1,6 +1,7 @@
 /*
- * The creator's page of a project: the path and the status on top, a menu on the left, and beside it one of four pages
- * (Overview, Roles & Applications, Team Chat, Edit). Small text and thin lines; --screen is the window height.
+ * The pages of people who work on a project: its name on top, a menu on the left, and beside it the chosen page
+ * (ProjectFrame.jsx). The creator's pages, the team's pages, and the variables and lists that the Dashboard uses too.
+ * Small text and thin lines; --screen is the window height.
  */
 
 .manage-page {
@@ -160,6 +161,49 @@
 }
 
 .manage-state[data-status='Closed']::before {
+  background: #F0A795;
+}
+
+.manage .manage-title {
+  font-size: calc(var(--text) * 1.33);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+/* What the film is doing, and what you do on it */
+.manage-member {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.manage-member strong {
+  color: #F4CB8E;
+  font-weight: 500;
+}
+
+.manage-member [data-status]::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #A3ABA9;
+  vertical-align: 2px;
+}
+
+.manage-member [data-status='Open']::before {
+  background: #8CC7C0;
+}
+
+.manage-member [data-status='In Production']::before {
+  background: #E5AE63;
+}
+
+.manage-member [data-status='Closed']::before {
   background: #F0A795;
 }
 
@@ -330,6 +374,74 @@
   overflow-wrap: anywhere;
 }
 
+/* ---------- overview for the team: the story beside the details ---------- */
+
+.manage-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+
+.manage-two > section {
+  min-width: 0;
+  padding: calc(var(--pad) - 4px) 0 var(--pad) var(--pad);
+}
+
+.manage-two > :first-child {
+  padding-right: calc(var(--pad) * 1.7);
+  border-right: 1px solid var(--line);
+}
+
+.manage-two > .manage-facts {
+  padding-left: calc(var(--pad) * 1.7);
+}
+
+/* As much of the story as the window has room for */
+.manage-two .manage-story:not([data-open]) > p {
+  max-height: calc(var(--screen) - 290px); /* for browsers without round() */
+  max-height: round(down, calc(var(--screen) - 290px), 1.62em);
+}
+
+.manage-two .manage-facts dl > div {
+  min-height: clamp(34px, calc(var(--screen) * .0575), 56px);
+}
+
+.manage-openroles {
+  margin-top: 18px;
+  color: var(--quiet);
+  font-size: var(--small);
+}
+
+.manage-openroles a {
+  color: #F0F1EF;
+}
+
+/* ---------- the script, in the page ---------- */
+
+.manage-reader {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.manage-reader > div {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: calc(var(--text) * 3.4);
+  padding-left: var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+
+.manage-reader iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #111615;
+}
+
 /* ---------- roles and applications ---------- */
 
 .manage-both {
@@ -488,6 +600,7 @@
 .manage .desk-decision .site-button {
   min-height: calc(var(--text) * 2.4);
   padding: 0 12px;
+  font-size: var(--small);
 }
 
 /* ---------- nothing to show, and waiting ---------- */
@@ -527,18 +640,18 @@
 
 /* ---------- team chat: exactly one window high, the conversation scrolls inside ---------- */
 
-.manage[data-tab='chat'] {
+.manage:is([data-tab='chat'], [data-tab='script']) {
   height: 100vh;
   min-height: 420px;
 }
 
 @supports (height: 100dvh) {
-  .manage[data-tab='chat'] {
+  .manage:is([data-tab='chat'], [data-tab='script']) {
     height: 100dvh;
   }
 }
 
-.manage[data-tab='chat'] :is(.manage-work, .manage-panel) {
+.manage:is([data-tab='chat'], [data-tab='script']) :is(.manage-work, .manage-panel) {
   min-height: 0;
 }
 
@@ -1293,6 +1406,7 @@
 
   .manage-overview > *,
   .manage-overview :is(.manage-about, .manage-facts),
+  .manage-two > section,
   .manage-both > section,
   .manage-panel > .manage-blank,
   .manage-panel > .manage-waiting {
@@ -1305,6 +1419,23 @@
 
   .manage-overview .manage-facts {
     padding-left: 24px !important;
+  }
+
+  .manage-two {
+    display: block;
+  }
+
+  .manage-two > :first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .manage-two .manage-story:not([data-open]) > p {
+    max-height: calc(14 * 1.62em);
+  }
+
+  .manage-reader > div {
+    padding: 0;
   }
 
   .manage-edit {
@@ -1408,6 +1539,25 @@
   .manage-menu {
     justify-content: space-between;
     gap: 0 10px;
+  }
+
+  .manage-menu:not(:has(:nth-child(4))) {
+    justify-content: flex-start;
+    gap: 0 28px;
+  }
+
+  /* A long role goes under a long title */
+  .manage-trail:has(.manage-member) {
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+
+  .manage-title {
+    max-width: 100%;
+  }
+
+  .manage-member {
+    flex: 0 1 auto;
   }
 
   .manage-page .site-note {
@@ -1631,7 +1781,7 @@
     display: none;
   }
 
-  .manage[data-tab='chat'] {
+  .manage:is([data-tab='chat'], [data-tab='script']) {
     min-height: 300px;
   }
 }

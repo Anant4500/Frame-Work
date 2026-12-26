@@ -1,5 +1,5 @@
 // What the visitor's project page says and allows, kept apart from how it looks. No React here, so it can be tested alone.
-import { upperFirst } from '../home/cardText.js'
+import { shortRole, upperFirst } from '../home/cardText.js'
 import { formatBudgetRange, formatShootDates } from '../../utils/projectDetailsFormatters.js'
 import { getRoleOccupancy } from './projectRoleUtils.js'
 
@@ -37,6 +37,21 @@ export function detailRows(project) {
 
 /** The Project Details list for visitors: only what the creator filled in */
 export const projectDetails = (project) => detailRows(project).filter((row) => row.value || row.tags?.length)
+
+/** The same for the team, with what visitors read beside the poster */
+export function teamDetails(project) {
+  return [{ label: 'Genre', value: project.genre }, ...projectDetails(project), { label: 'Timeline', value: project.timeline }]
+    .map(({ label, value, tags }) => ({ label, value: tags ? tags.join(', ') : value }))
+    .filter(({ value }) => value)
+}
+
+/** "You’re the Editor", or "You’re Editor and Gaffer" */
+export function ownRoles(project, userId) {
+  const names = (project.applicants || []).filter((a) => a.applicant_id === userId && a.status === 'accepted').map((a) => shortRole(a.role))
+  const roles = [...new Set(names)]
+  if (roles.length < 2) return `You’re the ${roles[0] || 'Collaborator'}`
+  return `You’re ${roles.slice(0, -1).join(', ')} and ${roles.at(-1)}`
+}
 
 /** On a phone two short rows share a line; a short one with no short neighbour gets the whole line, so no half stays empty */
 export function pairShortRows(rows) {
@@ -105,7 +120,8 @@ export function roleRow(role, project, userId, applicationsError) {
   return row
 }
 
-const openRoles = (project) => project.rawRoles.filter((role) => !getRoleOccupancy(role).isFilled).length
+/** How many roles still have a free place */
+export const openRoles = (project) => project.rawRoles.filter((role) => !getRoleOccupancy(role).isFilled).length
 
 export const hasOpenRoles = (project, applicationsError) =>
   isRecruiting(project) && !applicationsError && openRoles(project) > 0

@@ -1,7 +1,7 @@
 import { FilmPoster } from '../../mine/FilmPoster'
 import { storyParagraphs } from '../projectPage'
 import { creatorDetails, READERS } from './creatorPage'
-import { FoldedText } from './FoldedText'
+import { FoldedText } from '../FoldedText'
 
 /**
  * The film as it is now: poster, story, script and details
