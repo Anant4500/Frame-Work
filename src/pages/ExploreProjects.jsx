@@ -1,8 +1,9 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useAsyncList } from '../hooks/useAsyncList'
+import { useColumns } from '../components/explore/useColumns'
 import { supabase } from '../lib/supabaseClient'
 import SiteHeader from '../components/site/SiteHeader'
 import SiteFooter from '../components/site/SiteFooter'
@@ -13,7 +14,6 @@ import { OptionList, PickedCount, RoleOptions, StatusOptions } from '../componen
 import { DirectorsChair } from '../components/explore/DirectorsChair'
 import {
   NO_FILTERS,
-  PAGE_SIZE,
   STATUSES,
   countText,
   locationOptions,
@@ -36,37 +36,9 @@ async function fetchProjects() {
 
 const WAITING_CARDS = [1, 2, 3, 4, 5, 6]
 
-/** A card is never more than this many times taller than it is wide; past that, two rows share a screen */
-const TALLEST_CARD = 2.4
-
-/**
- * Picks how many rows of cards fill one screen, so a screen always ends where a row ends.
- * Writes it to --r on the page and returns how many cards one screen holds.
- */
-function useRowsPerScreen(pageRef, ...remeasureWhen) {
-  const [perScreen, setPerScreen] = useState(3)
-
-  useLayoutEffect(() => {
-    const page = pageRef.current
-    const probe = page?.querySelector('.explore-probe')
-    if (!probe) return
-    const measure = () => {
-      const free = probe.offsetHeight
-      const column = probe.offsetWidth
-      const gap = parseFloat(getComputedStyle(probe).marginTop) || 0
-      const columns = parseInt(getComputedStyle(page).getPropertyValue('--c'), 10) || 1
-      const rows = Math.min(3, Math.max(1, Math.ceil((free + gap) / (column * TALLEST_CARD + gap))))
-      page.style.setProperty('--r', String(rows))
-      setPerScreen(columns * rows)
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageRef, ...remeasureWhen])
-
-  return perScreen
-}
+/** How many rows are shown at first, and how many more "Load More Projects" adds. A phone has one film in a row. */
+const ROWS = 2
+const ROWS_ON_PHONES = 6
 
 function ExploreProjects() {
   usePageTitle('Explore Projects | FrameWork')
@@ -74,7 +46,7 @@ function ExploreProjects() {
   const list = useAsyncList(fetchProjects)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [roleQuery, setRoleQuery] = useState('')
-  const [limit, setLimit] = useState(PAGE_SIZE)
+  const [pages, setPages] = useState(1)
   const [openMenu, setOpenMenu] = useState(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const pageRef = useRef(null)
@@ -87,12 +59,13 @@ function ExploreProjects() {
   const locations = useMemo(() => locationOptions(projects), [projects])
   const anyRoles = useMemo(() => roleGroups(projects).length > 0, [projects])
   const groups = useMemo(() => roleGroups(projects, roleQuery), [projects, roleQuery])
-  const perScreen = useRowsPerScreen(pageRef, picked.length > 0, list.status)
+  const columns = useColumns(pageRef, projects.length || WAITING_CARDS.length, ready ? found.length > 0 : list.status)
+  const limit = pages * columns * (columns === 1 ? ROWS_ON_PHONES : ROWS)
 
-  // Any change of search or filters starts the list again from the first six
+  // Any change of search or filters starts the list again from its first rows
   const update = (change) => {
     setFilters(change)
-    setLimit(PAGE_SIZE)
+    setPages(1)
   }
   const toggle = (key, value) =>
     update((f) => ({ ...f, [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value] }))
@@ -150,21 +123,15 @@ function ExploreProjects() {
     }
   }
 
-  const countLabel = ready && projects.length > 0 ? `${countText(found.length)} found` : ''
-  const pageClass = ['explore-page', ready && found.length > perScreen && 'is-many'].filter(Boolean).join(' ')
+  const countLabel = ready && projects.length > 0 ? countText(found.length) : ''
 
   return (
-    <div className={picked.length > 0 ? 'site explore has-chips' : 'site explore'} ref={pageRef}>
+    <div className={picked.length > 0 ? 'site explore has-chips' : 'site explore'}>
       <SiteHeader />
-      <main className={pageClass}>
-        <div className="explore-probe" aria-hidden="true" />
-
+      <main className="explore-page" ref={pageRef}>
         <div className="explore-head">
           <h1>Explore Projects</h1>
-          <div className="explore-head-side">
-            <p>Discover film projects looking for talented collaborators like you.</p>
-            {user?.role === 'creator' && <Link to="/create-project" className="site-button">Create Project</Link>}
-          </div>
+          <p>Discover film projects looking for talented collaborators like you.</p>
         </div>
 
         {openMenu && <div className="explore-shut" onClick={() => setOpenMenu(null)} />}
@@ -178,7 +145,7 @@ function ExploreProjects() {
               ref={searchRef}
               type="text"
               aria-label="Search projects"
-              placeholder="Search by title, role, genre, or location..."
+              placeholder="Search by title, role, genre or location"
               value={filters.q}
               onChange={(e) => update((f) => ({ ...f, q: e.target.value }))}
             />
@@ -237,14 +204,14 @@ function ExploreProjects() {
         {ready && found.length > 0 && (
           <ul className={found.length < 3 ? 'explore-list is-few' : 'explore-list'}>
             {found.slice(0, limit).map((project, i) => (
-              <li key={project.id}><ProjectCard project={project} eager={i < 3} /></li>
+              <li key={project.id}><ProjectCard project={project} eager={i < columns} /></li>
             ))}
           </ul>
         )}
 
         {ready && found.length > limit && (
           <div className="explore-more">
-            <button type="button" className="site-button site-button--line" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+            <button type="button" className="site-button site-button--line" onClick={() => setPages((n) => n + 1)}>
               Load More Projects
             </button>
           </div>

@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PhotoOrInitial } from '../site/PhotoOrInitial'
-import { countText, formatMonth, roleChips } from './exploreFilters'
+import { formatMonth } from './exploreFilters'
 
 /**
- * One project. Laptops and tablets show the large poster card, phones the small one beside its text;
- * CSS shows one of the two.
+ * One project. Laptops and tablets show its whole poster with a few words below, and the rest over the poster while
+ * somebody points at it. Phones show a small poster beside the text. CSS shows one of the two.
  */
 export function ProjectCard({ project, eager }) {
-  const chips = roleChips(project.roles)
   const month = formatMonth(project.createdAt)
   const genre = project.genre || 'Film'
   const path = `/project/${project.id}`
@@ -16,35 +15,19 @@ export function ProjectCard({ project, eager }) {
   return (
     <>
       <Link to={path} className="explore-film">
-        <span className="explore-film-picture">
+        <span className="explore-picture">
           <Poster src={project.poster} title={project.title} eager={eager} />
-        </span>
-        <span className="explore-film-tags">
-          <span className="explore-tag">{genre}</span>
-          <span className="explore-tag explore-tag--status" data-status={project.status}>{project.status}</span>
-        </span>
-        <span className="explore-film-info">
-          <strong>{project.title}</strong>
-          <span className="explore-film-where">{[project.location, month].filter(Boolean).join(', ')}</span>
-          <span className="explore-film-story">{project.logline}</span>
-          {chips.first ? (
-            <span className={chips.mid ? 'explore-film-roles is-mid' : 'explore-film-roles'}>
-              <span className="explore-film-needs">Needs</span>
-              <span className="explore-role">{chips.first}</span>
-              {chips.second && <span className="explore-role explore-role--second">{chips.second}</span>}
-              {chips.more > 0 && <span className="explore-role-more">+{chips.more}</span>}
-              {chips.moreAfterFirst > 0 && (
-                <span className="explore-role-more explore-role-more--narrow">+{chips.moreAfterFirst}</span>
-              )}
+          <span className="explore-about">
+            {project.logline && <span className="explore-story">{project.logline}</span>}
+            <span className="explore-about-last">
+              <span>{project.creator && `by ${project.creator.name}`}</span>
+              <span>{month}</span>
             </span>
-          ) : (
-            <span className="explore-film-roles"><span className="explore-film-noroles">No open roles</span></span>
-          )}
-          <span className="explore-film-last">
-            <Creator creator={project.creator} />
-            <span className="explore-view">View Project</span>
           </span>
         </span>
+        <strong>{project.title}</strong>
+        <span className="explore-line explore-dim">{genre}, {project.location}</span>
+        {project.status !== 'Open' && <span className="explore-line" data-status={project.status}>{project.status}</span>}
       </Link>
 
       <Link to={path} className="explore-small">
@@ -57,13 +40,6 @@ export function ProjectCard({ project, eager }) {
           <strong>{project.title}</strong>
           <span className="explore-dim">{genre}, {project.location}</span>
           {project.logline && <span className="explore-small-story">{project.logline}</span>}
-          <span className="explore-small-needs">
-            {chips.first ? (
-              <><span className="explore-dim">{countText(chips.all.length, 'role')}:</span> {chips.all.join(', ')}</>
-            ) : (
-              <span className="explore-dim">No open roles</span>
-            )}
-          </span>
           <Creator creator={project.creator} />
         </span>
       </Link>
@@ -75,7 +51,11 @@ export function ProjectCard({ project, eager }) {
 export function ProjectCardWaiting() {
   return (
     <>
-      <div className="explore-film explore-waiting" aria-hidden="true" />
+      <div className="explore-film" aria-hidden="true">
+        <span className="explore-picture explore-waiting" />
+        <span className="explore-waiting explore-waiting-line" style={{ width: '75%' }} />
+        <span className="explore-waiting explore-waiting-line" style={{ width: '50%' }} />
+      </div>
       <div className="explore-small" aria-hidden="true">
         <span className="explore-poster explore-waiting" />
         <span className="explore-small-text">

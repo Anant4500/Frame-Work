@@ -7,7 +7,6 @@ import {
   locationOptions,
   matchesFilters,
   pickedFilters,
-  roleChips,
   roleGroups,
   toProject,
 } from './exploreFilters.js'
@@ -99,21 +98,8 @@ test('picked filters in menu order', () => {
   ])
 })
 
-test('card roles: two when they fit, and how many more', () => {
-  assert.deepEqual(roleChips(['Co-Producer', 'Line Producer', 'Actor']), {
-    first: 'Co-Producer', second: 'Line Producer', mid: true, more: 1, moreAfterFirst: 2, all: ['Co-Producer', 'Line Producer', 'Actor'],
-  })
-  const long = roleChips(['Director of Photography (DP) / Cinematographer', 'First Assistant Director (1st AD)', 'Editor'])
-  assert.equal(long.first, 'Director of Photography')
-  assert.equal(long.second, '')
-  assert.equal(long.more, 2)
-  assert.equal(roleChips(['Actor', 'Editor']).mid, false)
-  assert.equal(roleChips(['Actor']).more, 0)
-  assert.equal(roleChips([]).first, '')
-})
-
 test('dates and counts', () => {
-  assert.match(formatMonth('2026-09-14T10:00:00Z'), /^Sep(t)? 2026$/)
+  assert.match(formatMonth('2026-09-14T10:00:00Z'), /^Sept? ’26$/)
   assert.equal(formatMonth(null), '')
   assert.equal(formatMonth('not a date'), '')
   assert.equal(countText(1), '1 project')

@@ -1,10 +1,9 @@
 import { FILM_ROLE_CATEGORIES, canonicalizeRole, getRoleAliases, getRoleCategory } from '../../data/filmRoles.js'
 import { formatProjectStatus } from '../project/projectRoleUtils.js'
 import { DEFAULT_LOCATION_SUGGESTIONS } from '../../utils/projectDetailsFormatters.js'
-import { shortRole, upperFirst } from '../home/cardText.js'
+import { upperFirst } from '../home/cardText.js'
 
 export const STATUSES = ['Open', 'In Production', 'Completed', 'Closed']
-export const PAGE_SIZE = 6
 export const NO_FILTERS = { q: '', loc: [], genre: [], role: [], status: [] }
 const FILTER_KEYS = ['loc', 'genre', 'role', 'status']
 
@@ -84,29 +83,11 @@ export function pickedFilters(filters) {
   return FILTER_KEYS.flatMap((key) => filters[key].map((name) => ({ key, name })))
 }
 
-/**
- * The roles on a large card: the first one, the second if both fit, and how many more.
- * `mid` asks a narrow card to drop the second one.
- */
-export function roleChips(roles) {
-  const names = roles.map(shortRole)
-  const together = (names[0] || '') + (names[1] || '')
-  const two = names.length > 1 && together.length < 28
-  return {
-    first: names[0] || '',
-    second: two ? names[1] : '',
-    mid: two && together.length > 17,
-    more: names.length - (two ? 2 : 1),
-    moreAfterFirst: names.length - 1,
-    all: names,
-  }
-}
-
-/** "Sept 2026" */
+/** "Sept ’26" */
 export function formatMonth(iso) {
   const date = new Date(iso)
   if (!iso || Number.isNaN(date.getTime())) return ''
-  return date.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+  return `${date.toLocaleDateString('en-IN', { month: 'short' })} ’${String(date.getFullYear()).slice(-2)}`
 }
 
 export const countText = (n, word = 'project') => `${n} ${word}${n === 1 ? '' : 's'}`
