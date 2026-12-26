@@ -7,7 +7,7 @@ import { pickTalent, upperFirst } from './cardText'
 async function fetchTalent() {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, name, location, experience_level, profile_photo_url')
+    .select('id, name, location, profile_photo_url')
     .eq('role', 'CREATOR')
     .order('created_at', { ascending: false })
     .limit(24)
@@ -19,10 +19,8 @@ function MeetTheTalent() {
   const talent = useAsyncList(fetchTalent)
 
   return (
-    <section className="home-screen home-shelf home-shelf--talent" aria-labelledby="home-talent">
-      <div className="home-shelf-head">
-        <h2 id="home-talent" className="home-heading">Meet<br /> the talent</h2>
-      </div>
+    <section className="home-talent" aria-labelledby="home-talent">
+      <h2 id="home-talent" className="home-heading">Meet the Talent</h2>
       <CardShelf
         list={talent}
         label="filmmakers"
@@ -42,9 +40,6 @@ function MeetTheTalent() {
               <span className="home-card-dim">
                 {['Filmmaker', upperFirst(person.location)].filter(Boolean).join(', ')}
               </span>
-              {person.experience_level && (
-                <span className="home-card-dim">{upperFirst(person.experience_level.toLowerCase())} level</span>
-              )}
             </Link>
           )
         }}

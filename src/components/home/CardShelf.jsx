@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-/** How many cards fit on one screen */
-export const SHELF_SIZE = 3
+/** How many cards stand in a row */
+export const SHELF_SIZE = 4
 
 /**
- * The three large cards of a Home section. Loading, failure and "nothing yet" take the same space
+ * The row of cards of a Home section. Loading, failure and "nothing yet" take the same space
  * as the cards, so the page never jumps.
  */
 export function CardShelf({ list, label, failure, empty, renderCard }) {
@@ -44,7 +44,7 @@ export function CardShelf({ list, label, failure, empty, renderCard }) {
   }
 
   return (
-    <ul className="home-cards" style={{ '--count': list.items.length }}>
+    <ul className="home-cards">
       {list.items.map((item) => (
         <li key={item.id}>{renderCard(item)}</li>
       ))}
@@ -52,7 +52,7 @@ export function CardShelf({ list, label, failure, empty, renderCard }) {
   )
 }
 
-/** A card's picture. Without one, or if it fails to load, shows `placeholder` on a dark panel. */
+/** A card's picture. Without one, or if it fails to load, shows `placeholder` on a plain panel. */
 export function CardPicture({ src, placeholder }) {
   const [failed, setFailed] = useState(false)
   if (!src || failed) {
