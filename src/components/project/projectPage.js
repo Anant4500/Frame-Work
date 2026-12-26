@@ -1,4 +1,4 @@
-// What the visitor's project page says and allows, kept apart from how it looks. No React here, so it can be tested alone.
+// What the project page says and allows, kept apart from how it looks. No React here, so it can be tested alone.
 import { shortRole, upperFirst } from '../home/cardText.js'
 import { formatBudgetRange, formatShootDates } from '../../utils/projectDetailsFormatters.js'
 import { getRoleOccupancy } from './projectRoleUtils.js'
@@ -12,36 +12,23 @@ export function visitorStatus(project, userId) {
   return ['accepted', 'pending'].find((status) => mine.includes(status)) || mine[0] || null
 }
 
-/** Short facts beside the poster; only those the creator filled in */
-export function projectFacts(project) {
-  return [
-    ['Genre', project.genre],
-    ['Location', upperFirst(project.location)],
-    ['Timeline', project.timeline],
-    ['Budget', formatBudgetRange(project.budget_min, project.budget_max, project.budget)],
-  ].filter(([, value]) => value)
-}
-
-/** Everything that can stand under Project Details. `wide` ones need the full width on a phone. */
+/** Everything that can stand under Project Details. */
 export function detailRows(project) {
   return [
     { label: 'Format', value: project.format },
-    { label: 'Shoot Dates', value: formatShootDates(project.shoot_start_date, project.shoot_end_date), wide: true },
+    { label: 'Shoot Dates', value: formatShootDates(project.shoot_start_date, project.shoot_end_date) },
     { label: 'Location', value: upperFirst(project.location) },
     { label: 'Language', value: project.language },
-    { label: 'Budget Range', value: formatBudgetRange(project.budget_min, project.budget_max, project.budget), wide: true },
-    { label: 'Target', value: project.target, wide: true },
-    { label: 'Tags', tags: project.tags, wide: true },
+    { label: 'Budget Range', value: formatBudgetRange(project.budget_min, project.budget_max, project.budget) },
+    { label: 'Target', value: project.target },
+    { label: 'Tags', tags: project.tags },
   ]
 }
 
-/** The Project Details list for visitors: only what the creator filled in */
-export const projectDetails = (project) => detailRows(project).filter((row) => row.value || row.tags?.length)
-
-/** The same for the team, with what visitors read beside the poster */
-export function teamDetails(project) {
-  return [{ label: 'Genre', value: project.genre }, ...projectDetails(project), { label: 'Timeline', value: project.timeline }]
-    .map(({ label, value, tags }) => ({ label, value: tags ? tags.join(', ') : value }))
+/** The Project Details list for everybody but the creator: only what the creator filled in */
+export function filmDetails(project) {
+  return [{ label: 'Genre', value: project.genre }, ...detailRows(project), { label: 'Timeline', value: project.timeline }]
+    .map(({ label, value, tags }) => ({ label, value: tags?.length ? tags.join(', ') : value }))
     .filter(({ value }) => value)
 }
 
@@ -53,26 +40,9 @@ export function ownRoles(project, userId) {
   return `You’re ${roles.slice(0, -1).join(', ')} and ${roles.at(-1)}`
 }
 
-/** On a phone two short rows share a line; a short one with no short neighbour gets the whole line, so no half stays empty */
-export function pairShortRows(rows) {
-  let waiting = false
-  return rows.map((row, i) => {
-    const hasPartner = !row.wide && (waiting || Boolean(rows[i + 1] && !rows[i + 1].wide))
-    waiting = hasPartner && !waiting
-    return { ...row, wide: !hasPartner }
-  })
-}
-
 /** One entry per paragraph; single line breaks inside a paragraph are kept */
 export function storyParagraphs(description) {
   return (description || '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-}
-
-/** The type sizes a story may have, largest first; longer stories start smaller */
-export function storySizes(description) {
-  const letters = (description || '').length
-  if (letters < 520) return ['brief', 'fair', 'full', 'small']
-  return letters < 950 ? ['fair', 'full', 'small'] : ['full', 'small']
 }
 
 const APPLICATION_WORDS = {
@@ -123,9 +93,6 @@ export function roleRow(role, project, userId, applicationsError) {
 /** How many roles still have a free place */
 export const openRoles = (project) => project.rawRoles.filter((role) => !getRoleOccupancy(role).isFilled).length
 
-export const hasOpenRoles = (project, applicationsError) =>
-  isRecruiting(project) && !applicationsError && openRoles(project) > 0
-
 export function rolesSummary(project, applicationsError) {
   if (project.rawRoles.length === 0) return 'No open roles'
   if (applicationsError) return 'Availability unavailable'
@@ -136,7 +103,7 @@ export function rolesSummary(project, applicationsError) {
 
 /**
  * The script panel: what it says for this visitor and which buttons it has.
- * action: 'read' | 'retry' | 'roles' | null
+ * action: 'read' | 'retry' | null
  */
 export function scriptPanel(project, status, hasLink) {
   if (!project.script_url) {
@@ -158,7 +125,7 @@ export function scriptPanel(project, status, hasLink) {
         ? 'Script access is limited to active applicants and team members.'
         : 'Apply for a role on this project to access the screenplay.',
       locked: true,
-      action: !turnedDown && isRecruiting(project) ? 'roles' : null,
+      action: null,
     }
   }
   return {
@@ -171,25 +138,4 @@ export function scriptPanel(project, status, hasLink) {
     locked: true,
     action: null,
   }
-}
-
-/**
- * Team & Credits. The director first, then everyone in the crew list, which only the team may load;
- * until then, the visitor's own accepted roles.
- * @param crew - rows of get_project_chat_members, or null
- */
-export function teamMembers(project, crew) {
-  const { creator } = project
-  const director = creator
-    ? [{ id: creator.id || project.creator_id, name: upperFirst(creator.name), photo: creator.avatar, line: [creator.role, upperFirst(creator.location)].filter(Boolean).join(', '), isDirector: true }]
-    : []
-  const others = crew
-    ? crew.filter((m) => !m.is_creator).map((m) => ({ id: m.id, name: upperFirst(m.name), photo: m.avatar, line: (m.roles || []).join(', ') }))
-    : (project.applicants || []).filter((a) => a.status === 'accepted').map((a) => ({
-        id: a.applicant_id,
-        name: upperFirst(a.name),
-        photo: a.avatar,
-        line: [a.role, upperFirst(a.location)].filter(Boolean).join(', '),
-      }))
-  return [...director, ...others]
 }

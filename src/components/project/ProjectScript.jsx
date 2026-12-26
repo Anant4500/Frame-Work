@@ -1,26 +1,26 @@
 /**
- * The script half of a screen
+ * The script: a drawing of it, and whether this person may read it
  * @param panel - from scriptPanel(); says what this person sees
  * @param link - the address of the script
  * @param reader - from useScriptReader()
  */
-export function ProjectScript({ panel, link, reader, onSeeRoles }) {
+export function ProjectScript({ panel, link, reader }) {
   return (
-    <div className="project-script" id="script">
-      <ScriptDrawing locked={panel.locked} />
-      <div className="project-script-text">
-        <h2 id="script-title" className="project-heading" tabIndex={-1}>{panel.title}</h2>
-        <p>{panel.text}</p>
-        {panel.action === 'read' && (
-          <div className="project-actions">
-            <button type="button" className="site-button" onClick={reader.preview}>Preview Script</button>
-            <a className="site-button site-button--line" href={link} target="_blank" rel="noopener noreferrer" onClick={reader.openInTab}>
-              Open Full Screen
-            </a>
-          </div>
-        )}
-        {panel.action === 'retry' && (
-          <div className="project-actions">
+    <section className="project-script" aria-labelledby="script-title">
+      <h2 id="script-title">{panel.title}</h2>
+      <div>
+        <ScriptDrawing locked={panel.locked} />
+        <div>
+          <p>{panel.text}</p>
+          {panel.action === 'read' && (
+            <>
+              <button type="button" className="site-button" onClick={reader.preview}>Preview Script</button>
+              <a className="site-button site-button--line" href={link} target="_blank" rel="noopener noreferrer" onClick={reader.openInTab}>
+                Open Full Screen
+              </a>
+            </>
+          )}
+          {panel.action === 'retry' && (
             <button
               type="button"
               className="site-button"
@@ -29,21 +29,16 @@ export function ProjectScript({ panel, link, reader, onSeeRoles }) {
             >
               {reader.retrying ? 'Trying…' : 'Try Again'}
             </button>
-          </div>
-        )}
-        {panel.action === 'roles' && (
-          <div className="project-actions">
-            <button type="button" className="site-button" onClick={onSeeRoles}>View Open Roles</button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </section>
   )
 }
 
 function ScriptDrawing({ locked }) {
   return (
-    <svg className="project-script-drawing" aria-hidden="true" viewBox="0 0 330 370" preserveAspectRatio="xMinYMid meet">
+    <svg aria-hidden="true" viewBox="0 0 330 370">
       <rect x="52" y="22" width="226" height="322" rx="4" fill="#8F2E21" transform="rotate(5 165 183)" />
       <g transform="rotate(-3 150 183)">
         <rect x="32" y="16" width="226" height="322" rx="4" fill="#F0F1EF" />

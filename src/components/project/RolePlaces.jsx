@@ -1,17 +1,16 @@
-/** More places than this are only written out, not drawn as circles */
-const MOST_CIRCLES = 6
-
 /**
- * How many places of a role are filled, as circles and in words
+ * How many places of a role are filled, in words and as a bar
  * @param filled - null when that could not be loaded; then `unknown` is shown
  */
 export function RolePlaces({ needed, filled, unknown }) {
   return (
-    <span className="project-slots">
-      {filled !== null && needed <= MOST_CIRCLES && Array.from({ length: needed }, (_, i) => (
-        <i key={i} className={i < filled ? 'is-filled' : undefined} aria-hidden="true" />
-      ))}
-      {filled === null ? unknown : `${filled} of ${needed} filled`}
-    </span>
+    <div className="manage-filled">
+      {filled === null ? unknown : (
+        <>
+          {filled} of {needed} filled
+          <span aria-hidden="true"><i style={{ width: `${Math.min(100, (filled / needed) * 100)}%` }} /></span>
+        </>
+      )}
+    </div>
   )
 }

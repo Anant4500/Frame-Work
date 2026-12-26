@@ -5,11 +5,11 @@ import { useProject } from '../hooks/useProject'
 import SiteHeader from '../components/site/SiteHeader'
 import SiteFooter from '../components/site/SiteFooter'
 import CreatorProject from '../components/project/creator/CreatorProject'
+import { ProjectWaiting } from '../components/project/ProjectAbout'
 import { ProjectFrameWaiting } from '../components/project/ProjectFrame'
 import { visitorStatus } from '../components/project/projectPage'
 import TeamProject from '../components/project/TeamProject'
 import VisitorProject from '../components/project/VisitorProject'
-import { ProjectHeroWaiting } from '../components/project/ProjectHero'
 import './ProjectDetailPage.css'
 
 /** One project. Its creator gets the page to manage it, its team the page to work on it, everyone else the page about the film. */
@@ -41,9 +41,9 @@ function ProjectContent({ id, user }) {
   const isFrame = isOwn || onTeam || isExpected
 
   return (
-    <div className={isFrame ? 'site manage-page' : 'site project-page'}>
+    <div className={isFrame ? 'site manage-page' : 'site manage-page project-page'}>
       <SiteHeader section={isFrame ? '/my-projects' : isUnsure ? undefined : '/explore'} />
-      {status === 'loading' && (isExpected ? <ProjectFrameWaiting /> : <main><ProjectHeroWaiting /></main>)}
+      {status === 'loading' && (isExpected ? <ProjectFrameWaiting /> : <ProjectWaiting />)}
       {isOwn && <CreatorProject data={data} />}
       {onTeam && <TeamProject data={data} user={user} />}
       {status === 'ready' && !isOwn && !onTeam && <VisitorProject data={data} user={user} />}
@@ -69,7 +69,7 @@ function ProjectMessage({ title, text, children }) {
   return (
     <main className="project-message">
       <div role="alert">
-        <h1 className="project-heading">{title}</h1>
+        <h1>{title}</h1>
         <p>{text}</p>
       </div>
       {children}
