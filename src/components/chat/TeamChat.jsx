@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { useScreenFit } from '../../hooks/useScreenFit'
 import SiteFooter from '../site/SiteFooter'
@@ -27,7 +27,9 @@ export function TeamChat({ projectId, user }) {
   }
   if (status === 'loading') return <ChatWaiting />
 
-  const isCreator = project.creator_id === user.id
+  // The creator has the chat on their own page of the project
+  if (project.creator_id === user.id) return <Navigate to={`/project/${projectId}?tab=chat`} replace />
+
   return (
     <main className="chat-room" data-shows={showsTeam ? 'team' : 'talk'}>
       <Film project={project} people={members.length}>
@@ -35,7 +37,7 @@ export function TeamChat({ projectId, user }) {
           {showsTeam ? 'See chat' : 'See team'}
         </button>
       </Film>
-      <TeamPanel members={members} isCreator={isCreator} />
+      <TeamPanel members={members} />
       <section className="chat-talk" aria-label="Conversation">
         {chat.lost && (
           <p className="chat-lost" role="alert">

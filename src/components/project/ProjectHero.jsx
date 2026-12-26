@@ -23,19 +23,17 @@ function fitHero(section) {
   }
 }
 
-const VISITOR_TRAIL = [['/', 'Home'], ['/explore', 'Explore']]
+const TRAIL = [['/', 'Home'], ['/explore', 'Explore']]
 
 /**
  * The opening screen: the whole poster, with its own colours glowing behind it, and what the film is
- * @param trail - the pages above this one, as [address, name]
- * @param credit - whether to name the creator; not on their own page
  * @param children - the buttons
  */
-export function ProjectHero({ project, trail = VISITOR_TRAIL, credit = true, children }) {
+export function ProjectHero({ project, children }) {
   const [failedPoster, setFailedPoster] = useState(null) // the address of a poster that could not be loaded
   const sectionRef = useRef(null)
   const poster = project.poster_url === failedPoster ? null : project.poster_url
-  const creator = credit ? project.creator : null
+  const { creator } = project
   const creatorId = creator?.id || project.creator_id
 
   const fit = useCallback(() => fitHero(sectionRef.current), [])
@@ -48,7 +46,7 @@ export function ProjectHero({ project, trail = VISITOR_TRAIL, credit = true, chi
         <div className="project-say">
           <nav className="project-crumb" aria-label="Breadcrumb">
             <ol>
-              {trail.map(([to, name]) => <li key={to}><Link to={to}>{name}</Link></li>)}
+              {TRAIL.map(([to, name]) => <li key={to}><Link to={to}>{name}</Link></li>)}
               <li aria-current="page">{project.title}</li>
             </ol>
           </nav>

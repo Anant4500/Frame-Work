@@ -1,4 +1,4 @@
-/** What a tab says when it has nothing to show, with a button for what to do about it */
+/** What a part of the page says when it has nothing to show, with a button for what to do about it */
 export function ManageBlank({ title, text, children }) {
   return (
     <div className="manage-blank" role="status">
@@ -13,9 +13,9 @@ export function ManageBlank({ title, text, children }) {
 export function ManageWaiting({ label }) {
   return (
     <div className="manage-waiting" role="status" aria-label={label}>
-      <span className="project-waiting" />
-      <span className="project-waiting" />
-      <span className="project-waiting" />
+      <span className="mine-waiting" />
+      <span className="mine-waiting" />
+      <span className="mine-waiting" />
     </div>
   )
 }

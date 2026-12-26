@@ -1,13 +1,13 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useProject } from '../hooks/useProject'
 import SiteHeader from '../components/site/SiteHeader'
 import SiteFooter from '../components/site/SiteFooter'
-import './ProjectDetailPage.css' // before the creator's page, whose styles build on these
-import CreatorProject from '../components/project/creator/CreatorProject'
+import CreatorProject, { CreatorProjectWaiting } from '../components/project/creator/CreatorProject'
 import VisitorProject from '../components/project/VisitorProject'
 import { ProjectHeroWaiting } from '../components/project/ProjectHero'
+import './ProjectDetailPage.css'
 
 /** One project. Its creator gets the page to manage it, everyone else the page about the film. */
 function ProjectDetailPage({ id }) {
@@ -19,6 +19,7 @@ function ProjectDetailPage({ id }) {
 function ProjectContent({ id, user }) {
   const data = useProject(id)
   const { status, project } = data
+  const { search, state } = useLocation()
 
   usePageTitle(
     status === 'missing'
@@ -29,11 +30,13 @@ function ProjectContent({ id, user }) {
   const isOwn = status === 'ready' && Boolean(user) && user.id === project.creator_id
   // Until it has loaded, a creator could be waiting for a project of their own or for someone else's
   const isUnsure = status === 'loading' && user?.role === 'creator'
+  // My Projects says that it is their own, and only their own page has tabs
+  const isExpected = isUnsure && (Boolean(state?.own) || /[?&](tab|edit)=/.test(search))
 
   return (
-    <div className={isOwn ? 'site project-page manage-page' : 'site project-page'}>
-      <SiteHeader section={isOwn ? '/my-projects' : isUnsure ? undefined : '/explore'} />
-      {status === 'loading' && <main><ProjectHeroWaiting /></main>}
+    <div className={isOwn || isExpected ? 'site manage-page' : 'site project-page'}>
+      <SiteHeader section={isOwn || isExpected ? '/my-projects' : isUnsure ? undefined : '/explore'} />
+      {status === 'loading' && (isExpected ? <CreatorProjectWaiting /> : <main><ProjectHeroWaiting /></main>)}
       {status === 'ready' && (isOwn ? <CreatorProject data={data} /> : <VisitorProject data={data} user={user} />)}
       {status === 'error' && (
         <ProjectMessage
@@ -48,7 +51,7 @@ function ProjectContent({ id, user }) {
           <Link to="/explore" className="site-button">Explore Projects</Link>
         </ProjectMessage>
       )}
-      {isOwn ? <SiteFooter to="/my-projects" label="My Projects" /> : <SiteFooter />}
+      {!isOwn && <SiteFooter />}
     </div>
   )
 }

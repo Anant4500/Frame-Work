@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { openWhenReady } from '../../utils/openWhenReady'
 import { createResumeLink } from '../../utils/resumeLink'
 import { shortRole, upperFirst } from '../home/cardText'
 import { AcceptDialog } from '../project/creator/AcceptDialog'
-import { afterDecision, isRoleFull, rivalsFor } from '../project/creator/creatorPage'
+import { afterDecision, rivalsFor } from '../project/creator/creatorPage'
 import { decideApplication } from '../project/creator/creatorRequests'
-import { PhotoOrInitial } from '../site/PhotoOrInitial'
-import { ApplicationDialog } from './ApplicationDialog'
-import { ANSWERS, applicationsByAnswer, formatDay, waitingTitle, withRepeats } from './minePage'
+import { Applicant, ApplicantDialog } from './Applicant'
+import { applicationsByAnswer, waitingTitle, withRepeats } from './minePage'
 import { ShortList } from './ShortList'
 
 /**
@@ -86,11 +84,6 @@ export function People({ list, say }) {
     </button>
   )
 
-  const closeAnd = (act) => (entry) => {
-    setViewing(null)
-    act(entry)
-  }
-
   return (
     <section className="desk-people" aria-labelledby="people-title">
       <div className="desk-people-head">
@@ -116,34 +109,21 @@ export function People({ list, say }) {
           className="desk-list"
           items={shown}
           seeAll={`See all ${shown.length}`}
-          renderItem={(entry) => <Person entry={entry} deciding={deciding} onView={setViewing} onAccept={accept} onReject={reject} />}
+          renderItem={(entry) => <Applicant entry={entry} deciding={deciding} onView={setViewing} onAccept={accept} onReject={reject} />}
         >
           {otherList}
         </ShortList>
       )}
 
       {viewing && (
-        <ApplicationDialog
-          title={upperFirst(viewing.application.name)}
-          face={<Face application={viewing.application} />}
-          facts={whereAndWhen(viewing.application)}
-          film={viewing.film}
-          role={viewing.application.role}
-          message={viewing.application.message}
-          links={
-            <>
-              {viewing.application.resumeUrl && (
-                <button type="button" className="site-underlined" onClick={() => openResume(viewing)}>Open Resume</button>
-              )}
-              <Link to={`/profile/${viewing.application.applicant_id}`} className="site-underlined">See Profile</Link>
-            </>
-          }
+        <ApplicantDialog
+          entry={viewing}
+          deciding={deciding}
+          onAccept={accept}
+          onReject={reject}
+          onResume={openResume}
           onClose={() => setViewing(null)}
-        >
-          {viewing.application.status === 'pending' && (
-            <Decision large entry={viewing} deciding={deciding} onReject={closeAnd(reject)} onAccept={closeAnd(accept)} />
-          )}
-        </ApplicationDialog>
+        />
       )}
       {asking && (
         <AcceptDialog
@@ -156,71 +136,5 @@ export function People({ list, say }) {
         />
       )}
     </section>
-  )
-}
-
-/** "Pune, applied 20 December" */
-function whereAndWhen({ location, created_at: date }) {
-  const day = formatDay(date, 'long')
-  return upperFirst([upperFirst(location), day && `applied ${day}`].filter(Boolean).join(', '))
-}
-
-function Face({ application }) {
-  return <span className="desk-face" aria-hidden="true"><PhotoOrInitial src={application.avatar} name={application.name} /></span>
-}
-
-function Person({ entry, deciding, onView, onAccept, onReject }) {
-  const { application, repeated } = entry
-  const name = upperFirst(application.name)
-  return (
-    <>
-      <Face application={application} />
-      <div className="desk-who">
-        <h3><Link to={`/profile/${application.applicant_id}`}>{name}</Link></h3>
-        {/* Somebody who applied more than once has more than one row: only the role tells them apart */}
-        {repeated && <p>{shortRole(application.role)}</p>}
-      </div>
-      <button type="button" className="site-underlined desk-view" aria-label={`View Application of ${name}`} onClick={() => onView(entry)}>
-        View Application
-      </button>
-      {application.status === 'pending' ? (
-        <Decision entry={entry} deciding={deciding} onAccept={onAccept} onReject={onReject} />
-      ) : (
-        <p className="desk-answer" data-status={application.status}>{ANSWERS[application.status] || upperFirst(application.status)}</p>
-      )}
-    </>
-  )
-}
-
-/** @param large - in the window, where both are buttons of the same size */
-function Decision({ entry, large, deciding, onAccept, onReject }) {
-  const { film, application } = entry
-  const who = `${upperFirst(application.name)} as ${shortRole(application.role)}`
-  const isFull = isRoleFull(film, application)
-  const current = deciding?.id === application.id ? deciding.decision : null
-  return (
-    <div className={large ? 'mine-application-answer' : 'desk-decision'}>
-      {isFull && <p>{large ? 'This role is already filled' : 'Role filled'}</p>}
-      <button
-        type="button"
-        className={large ? 'site-button site-button--line' : 'site-underlined'}
-        aria-label={`Reject ${who}`}
-        aria-disabled={Boolean(deciding)}
-        onClick={() => onReject(entry)}
-      >
-        {current === 'reject' ? 'Rejecting…' : 'Reject'}
-      </button>
-      {!isFull && (
-        <button
-          type="button"
-          className="site-button"
-          aria-label={`Accept ${who}`}
-          aria-disabled={Boolean(deciding)}
-          onClick={() => onAccept(entry)}
-        >
-          {current === 'accept' ? 'Accepting…' : 'Accept'}
-        </button>
-      )}
-    </div>
   )
 }

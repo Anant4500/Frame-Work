@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { shortRole } from '../home/cardText'
 import { SiteDialog } from '../site/SiteDialog'
 import { FilmPoster } from './FilmPoster'
+import './applicants.css'
 
 /**
  * One application: for which film and which role, and what was written
