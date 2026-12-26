@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { pickTalent, summarizeRoles, upperFirst } from './cardText.js'
+import { inOrder, pickTalent, summarizeRoles, upperFirst } from './cardText.js'
 
 const roles = (...names) => names.map((role) => ({ role }))
 
@@ -29,6 +29,11 @@ test('capitalizes only the first letter', () => {
   assert.equal(upperFirst(' pune '), 'Pune')
   assert.equal(upperFirst('Pune Maharashtra'), 'Pune Maharashtra')
   assert.equal(upperFirst(null), '')
+})
+
+test('keeps the chosen order and leaves out what is gone', () => {
+  assert.deepEqual(inOrder([{ id: 1 }, { id: 4 }, { id: 9 }], [4, 3, 1]), [{ id: 4 }, { id: 1 }])
+  assert.deepEqual(inOrder([], [4]), [])
 })
 
 test('picks people with a photo first and nobody twice', () => {

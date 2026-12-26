@@ -17,6 +17,11 @@ export function summarizeRoles(roles) {
   return { shown, more: Math.max(0, names.length - (shown === pair ? 2 : 1)) }
 }
 
+/** The rows whose ids are in `ids`, in that order; ids that no longer exist are left out */
+export function inOrder(rows, ids) {
+  return ids.map((id) => rows.find((row) => row.id === id)).filter(Boolean)
+}
+
 /**
  * Chooses who appears under "Meet the talent" from the newest creators: people with a photo first,
  * and someone with two accounts (same name and place) only once.
