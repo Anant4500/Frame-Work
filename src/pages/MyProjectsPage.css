@@ -1,6 +1,7 @@
 /*
- * My Projects and the Dashboard. Every section is exactly one screen: --screen is the window height, and sizes that
- * depend on height use it. Lists show as many rows as fit (ShortList.jsx) and become longer when asked to.
+ * My Projects and the Dashboard: what both share, and the Dashboard's own parts. A creator's films, and the people who
+ * want to join them, are in CreatorFilms.css. Every section is exactly one screen: --screen is the window height, and
+ * sizes that depend on height use it. Lists show as many rows as fit (ShortList.jsx) and become longer when asked to.
  */
 
 .mine-page {
@@ -37,14 +38,6 @@
   text-wrap: balance;
 }
 
-.mine-page h3 {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -.03em;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
 .mine-page :is(h3, p) a:not(.site-underlined, .site-button):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -66,138 +59,13 @@
   display: none;
 }
 
-/* ---------- people who want to join ---------- */
-
-.mine-half {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-}
-
-.mine-half[data-alone] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.mine-people,
-.mine-also,
 .mine-applied {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   box-sizing: border-box;
   padding: calc(var(--screen) * .105) var(--side) calc(var(--screen) * .06);
-}
-
-.mine-people,
-.mine-applied {
   background: #17302F;
-}
-
-.mine-people > .mine-list {
-  margin-top: calc(var(--screen) * .026);
-}
-
-/* Nothing to list: the words stand in the middle of the screen */
-[data-alone] > .mine-people[data-empty] {
-  justify-content: center;
-}
-
-.mine-people .mine-heading {
-  overflow-wrap: anywhere;
-}
-
-.mine-none {
-  max-width: 560px;
-  margin: calc(var(--screen) * .025) 0 calc(var(--screen) * .03);
-  color: #D9E3E1;
-  font-size: 20px;
-  line-height: 1.45;
-}
-
-:is(.mine-people, .mine-also) > .site-button {
-  align-self: flex-start;
-}
-
-.mine-applicants > li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 20px;
-  padding: calc(var(--screen) * .0165) 0;
-  border-bottom: 1px solid #35605B;
-}
-
-.mine-face {
-  display: grid;
-  grid-template: 100% / 100%;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #31605B;
-  font-size: 23px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.mine-face img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.mine-who {
-  min-width: 0;
-}
-
-.mine-who > p:not(.mine-links) {
-  color: #D9E3E1;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.mine-pitch {
-  display: none;
-}
-
-/* With the whole width to themselves, there is room for the start of what they wrote */
-@media (min-width: 1000px) {
-  [data-alone] .mine-applicants > li {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.1fr) auto;
-    column-gap: clamp(20px, 2.4vw, 44px);
-  }
-
-  [data-alone] .mine-pitch {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    color: #D9E3E1;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-}
-
-.mine-decision {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px 10px;
-}
-
-.mine-decision .site-button {
-  min-width: 100px;
-  min-height: 46px;
-  padding: 0 20px;
-}
-
-.mine-full {
-  flex-basis: 100%;
-  color: #F4CB8E;
-  font-size: 16px;
-  line-height: 1.3;
-  text-align: right;
 }
 
 .mine-answer {
@@ -208,60 +76,6 @@
 
 .mine-answer:is([data-status='accepted'], [data-status='pending']) {
   color: #F4CB8E;
-}
-
-/* ---------- other people's films that a creator works on ---------- */
-
-.mine-also {
-  padding-left: calc(var(--side) * .75);
-  background: #111716;
-}
-
-.mine-also > h2 {
-  font-size: min(2.6vw, calc(var(--screen) * .045), 52px);
-  font-weight: 600;
-  letter-spacing: -.045em;
-  line-height: 1.1;
-}
-
-.mine-also-one {
-  margin-top: calc(var(--screen) * .03);
-}
-
-.mine-also-one .mine-poster {
-  width: min(100%, 420px, calc((var(--screen) * .845 - 215px) * .56));
-}
-
-.mine-also h3 {
-  margin-top: 14px;
-}
-
-.mine-also-list {
-  margin-top: calc(var(--screen) * .02);
-}
-
-.mine-also-list > li {
-  display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
-  align-items: center;
-  gap: 18px;
-  padding: calc(var(--screen) * .0165) 0;
-  border-bottom: 1px solid #2A3433;
-}
-
-.mine-also-list h3 {
-  margin: 0;
-  font-size: 21px;
-}
-
-:is(.mine-also-list, .mine-ask) .mine-poster {
-  width: 62px;
-  border-radius: 3px;
-}
-
-/* A name does not fit on a poster this small, and it stands beside it anyway */
-:is(.mine-also-list, .mine-ask) .mine-poster--none span {
-  display: none;
 }
 
 /* ---------- the films a collaborator is on ---------- */
@@ -422,6 +236,13 @@
 
 .mine-ask .mine-poster {
   grid-area: poster;
+  width: 62px;
+  border-radius: 3px;
+}
+
+/* A name does not fit on a poster this small, and it stands beside it anyway */
+.mine-ask .mine-poster--none span {
+  display: none;
 }
 
 .mine-ask-role {
@@ -432,6 +253,10 @@
 
 .mine-ask-role h3 {
   font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .mine-ask-role p {
@@ -501,21 +326,6 @@
   overflow-wrap: anywhere;
 }
 
-.mine-message .mine-links {
-  gap: 4px 22px;
-  font-size: 18px;
-}
-
-.mine-message .mine-decision {
-  margin-top: 26px;
-}
-
-.mine-message .mine-decision .site-button {
-  flex: 1;
-  min-height: 54px;
-  font-size: 18px;
-}
-
 .mine-waiting-words .mine-waiting {
   width: 34%;
   height: calc(var(--screen) * .035);
@@ -527,61 +337,15 @@
   height: calc(var(--screen) * .1);
 }
 
-/* ---------- windows taller than wide: two rows of posters, and the halves under each other ---------- */
+/* ---------- windows taller than wide: the words under the poster ---------- */
 
 @media (max-aspect-ratio: 1/1) and (min-width: 641px) {
   .mine-heading {
     font-size: min(7vw, calc(var(--screen) * .055), 84px);
   }
 
-  .mine-half:not([data-alone]) {
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mine-people,
-  .mine-also,
   .mine-applied {
     padding: calc(var(--screen) * .055) var(--side) calc(var(--screen) * .035);
-  }
-
-  .mine-also > h2 {
-    font-size: min(4.6vw, 44px);
-  }
-
-  .mine-also-one {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-content: center;
-    column-gap: 24px;
-    margin-top: 18px;
-  }
-
-  .mine-also-one .mine-film-open {
-    display: contents;
-  }
-
-  .mine-also-one .mine-poster {
-    grid-row: 1 / 6;
-    width: calc(var(--screen) * .13);
-  }
-
-  .mine-also h3 {
-    align-self: end;
-    margin: 0;
-  }
-
-  .mine-also-one > * {
-    grid-column: 2;
-  }
-
-  .mine-also-list {
-    flex: none;
-    --rows: 2;
-  }
-
-  .mine-also-list > [data-over] {
-    display: none;
   }
 
   .mine-joined {
@@ -630,24 +394,6 @@
   .mine-ask-role h3 {
     font-size: 24px;
   }
-
-  .mine-half:not([data-alone]) .mine-applicants > li {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .mine-half:not([data-alone]) .mine-applicants :is(.mine-decision, .mine-answer) {
-    grid-column: 2;
-    justify-content: flex-start;
-    margin-top: 8px;
-  }
-
-  .mine-half:not([data-alone]) .mine-full {
-    text-align: left;
-  }
-
-  .mine-half .mine-decision .site-button {
-    min-height: 44px;
-  }
 }
 
 /* ---------- phones ---------- */
@@ -669,103 +415,17 @@
     font-size: min(9.2vw, 40px);
   }
 
-  .mine-page h3 {
-    font-size: 19px;
-  }
-
   .mine-links a,
   .mine-links button {
     padding: 8px 0;
   }
 
-  .mine-applicants {
-    --rows: 3;
-  }
-
-  .mine-asks,
-  .mine-also-list {
+  .mine-asks {
     --rows: 4;
   }
 
-  .mine-half,
-  .mine-half[data-alone] {
-    display: block;
-  }
-
-  .mine-people,
-  .mine-also,
   .mine-applied {
     padding: 38px var(--side);
-  }
-
-  .mine-none {
-    margin: 14px 0 18px;
-    font-size: 18px;
-  }
-
-  .mine-applicants > li {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0 14px;
-    padding: 16px 0;
-  }
-
-  .mine-face {
-    align-self: start;
-    width: 48px;
-    height: 48px;
-    font-size: 20px;
-  }
-
-  .mine-who > p:not(.mine-links) {
-    font-size: 16px;
-    line-height: 1.35;
-  }
-
-  .mine-who .mine-links {
-    align-items: center;
-    gap: 0 14px;
-  }
-
-  .mine-decision {
-    grid-column: 1 / -1;
-    margin-top: 10px;
-  }
-
-  .mine-decision .site-button {
-    flex: 1;
-    min-width: 0;
-    min-height: 44px;
-    padding: 0 12px;
-    font-size: 16px;
-  }
-
-  .mine-full {
-    text-align: left;
-  }
-
-  /* working on */
-  .mine-also > h2 {
-    font-size: 30px;
-  }
-
-  .mine-also-one {
-    margin-top: 22px;
-  }
-
-  .mine-also-one .mine-film-open {
-    width: fit-content;
-  }
-
-  .mine-also-one .mine-poster {
-    width: 170px;
-  }
-
-  .mine-also-list > li {
-    grid-template-columns: 52px minmax(0, 1fr);
-  }
-
-  :is(.mine-also-list, .mine-ask) .mine-poster {
-    width: 52px;
   }
 
   /* dashboard */
@@ -856,6 +516,7 @@
 
   .mine-ask .mine-poster {
     align-self: start;
+    width: 52px;
   }
 
   .mine-ask-role h3 {
@@ -927,14 +588,6 @@
     margin: 12px 0;
     font-size: 18px;
   }
-
-  .mine-message .mine-decision {
-    margin-top: 16px;
-  }
-
-  .mine-message .mine-decision .site-button {
-    min-height: 50px;
-  }
 }
 
 /* ---------- phones held sideways, and very low windows: sections may be longer than the screen ---------- */
@@ -944,9 +597,7 @@
     font-size: 32px;
   }
 
-  .mine-applicants,
-  .mine-asks,
-  .mine-also-list {
+  .mine-asks {
     --rows: 3;
   }
 

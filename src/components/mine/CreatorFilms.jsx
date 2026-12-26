@@ -2,13 +2,14 @@ import { useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useAsyncList } from '../../hooks/useAsyncList'
 import { SiteStill } from '../site/SiteStill'
-import { AlsoOn, AlsoOnFailed } from './AlsoOn'
 import { AppliedRoles } from './AppliedRoles'
 import { FilmShelf, FilmShelfWaiting } from './FilmShelf'
 import { JoinedFilms } from './JoinedFilms'
 import { joinedFilms, openApplications } from './minePage'
 import { fetchFilms, fetchOwnApplications } from './myRequests'
+import { OtherFilms, OtherFilmsFailed } from './OtherFilms'
 import { People } from './People'
+import './CreatorFilms.css'
 
 /** My Projects: a creator's films, the people who want to join them, and what the creator does on other people's films */
 export function CreatorFilms({ userId, say }) {
@@ -34,29 +35,30 @@ export function CreatorFilms({ userId, say }) {
     )
   }
 
+  if (!hasFilms) {
+    return (
+      <>
+        <SiteStill
+          picture="phone-booth"
+          title="No films yet"
+          text="Start your first film, list the roles you need, and put your crew together."
+        >
+          <Link to="/create-project" className="site-button">Create Your First Project</Link>
+        </SiteStill>
+        {joined.length > 0 && <JoinedFilms films={joined} />}
+        {applied.length > 0 && <AppliedRoles applications={applied} list={own} say={say} />}
+      </>
+    )
+  }
+
+  const hasOther = ownFailed || joined.length > 0 || applied.length > 0
   return (
-    <>
-      {hasFilms ? (
-        <>
-          <FilmShelf films={films.items} />
-          <div className="mine-screen mine-half" data-alone={(!ownFailed && joined.length === 0) || undefined}>
-            <People list={films} say={say} />
-            {ownFailed ? <AlsoOnFailed onRetry={() => own.reload({ quiet: true })} /> : joined.length > 0 && <AlsoOn films={joined} />}
-          </div>
-        </>
-      ) : (
-        <>
-          <SiteStill
-            picture="phone-booth"
-            title="No films yet"
-            text="Start your first film, list the roles you need, and put your crew together."
-          >
-            <Link to="/create-project" className="site-button">Create Your First Project</Link>
-          </SiteStill>
-          {joined.length > 0 && <JoinedFilms films={joined} />}
-        </>
-      )}
-      {applied.length > 0 && <AppliedRoles applications={applied} list={own} say={say} />}
-    </>
+    <div className="desk" data-other={hasOther || undefined}>
+      <FilmShelf films={films.items} />
+      <People list={films} say={say} />
+      {ownFailed
+        ? <OtherFilmsFailed onRetry={() => own.reload({ quiet: true })} />
+        : hasOther && <OtherFilms joined={joined} applied={applied} list={own} say={say} />}
+    </div>
   )
 }

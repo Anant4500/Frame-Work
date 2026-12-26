@@ -1,0 +1,910 @@
+/*
+ * My Projects: the creator's films on the left, what they do on other people's films below them, and the people who
+ * want to join on the right. On laptops all of it stands on the first screen: posters are as large as their column
+ * allows, but never so tall that the rest has to go below. Narrow and upright windows have one column.
+ */
+
+.desk {
+  --title: clamp(38px, min(3.15vw, calc(var(--screen) * .066)), 88px);
+  --name: clamp(17px, 1.18vw, 25px);
+  --text: clamp(15px, .98vw, 20px);
+  --line: #2F3B39;
+  --quiet: #A9B0AF;
+  --gap-y: calc(var(--screen) * .04); /* between the title and what stands under it */
+  --other: 0px; /* what the lower left part needs */
+  display: grid;
+  grid-template:
+    'films people' auto
+    'other people' 1fr
+    / minmax(0, 1.32fr) minmax(0, 1fr);
+  column-gap: clamp(36px, 4.7vw, 120px);
+  box-sizing: border-box;
+  min-height: var(--screen);
+  padding: calc(var(--header-height) + var(--screen) * .035) var(--side) calc(var(--screen) * .045);
+}
+
+.desk[data-other] {
+  --other: 178px;
+}
+
+.desk :is(h1, h2, h3) {
+  font-weight: 600;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+
+.desk h3 {
+  font-size: var(--name);
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+
+.desk p {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- films ---------- */
+
+.desk-films {
+  grid-area: films;
+  container-type: inline-size;
+}
+
+.desk-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.desk-head h1 {
+  font-size: var(--title);
+  letter-spacing: -.045em;
+  line-height: 1.05;
+}
+
+.desk-start {
+  display: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+[data-size='many'] .desk-start {
+  display: block;
+}
+
+/* --c posters beside each other, --w wide */
+.desk-shelf {
+  --c: 4;
+  --gap: clamp(14px, 4.35cqw, 64px);
+  --room: calc(var(--screen) * .88 - var(--header-height) - var(--title) - 60px - var(--other));
+  --w: clamp(116px, min(calc((100cqw - (var(--c) - 1) * var(--gap)) / var(--c)), calc(var(--room) / 1.5)), 320px);
+  display: grid;
+  grid-template-columns: repeat(var(--c), var(--w));
+  justify-content: space-between;
+  gap: 26px 0;
+  margin-top: var(--gap-y);
+}
+
+/* One or two films: a little larger, and side by side from the left */
+[data-size='few'] .desk-shelf {
+  --c: 3.4;
+  grid-template-columns: repeat(3, var(--w));
+  justify-content: start;
+  column-gap: var(--gap);
+}
+
+.desk-shelf > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The empty frame never stands alone in a row; then there is "New Project" beside the title */
+.desk-shelf > .desk-new:nth-child(4n + 5) {
+  display: none;
+}
+
+.desk-shelf h2 {
+  order: 1;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: 11px;
+  padding-bottom: 2px;
+  font-size: var(--name);
+  letter-spacing: -.025em;
+  line-height: 1.17;
+}
+
+/* The whole card leads to the film */
+.desk-shelf h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.desk-shelf h2 a:focus-visible {
+  outline: none;
+}
+
+.desk-shelf li:has(h2 a:focus-visible) :is(.desk-poster, .desk-frame) {
+  outline: 2px solid #E5AE63;
+  outline-offset: 3px;
+}
+
+.desk-poster {
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.desk-poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(240, 241, 239, .14);
+  pointer-events: none;
+}
+
+.desk-shelf .mine-poster {
+  width: 100%;
+  border-radius: 5px;
+}
+
+.desk-poster .mine-poster--none {
+  padding: 10% 10% 42px;
+  font-size: 19px;
+}
+
+.desk-frame {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  aspect-ratio: 2 / 3;
+  border: 1.5px dashed #6E7474;
+  border-radius: 5px;
+  transition: border-color .15s;
+}
+
+.desk-new:hover .desk-frame {
+  border-color: #F0F1EF;
+}
+
+.desk-frame svg {
+  width: 40px;
+  height: 40px;
+}
+
+/* Edit and Team Chat, over the foot of the poster */
+.desk-strip {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  height: 34px;
+  background: rgba(0, 0, 0, .76);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.desk-strip a {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  white-space: pre;
+}
+
+.desk-strip a + a {
+  border-left: 1px solid rgba(255, 255, 255, .24);
+}
+
+.desk-strip a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.desk-strip a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* With a mouse it only comes up on the film the mouse is on, or the keyboard. Fingers can't hover: there it stays. */
+@media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+  .desk-strip {
+    height: 30px;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: opacity .18s, transform .18s;
+  }
+
+  .desk-shelf > li:is(:hover, :has(:focus-visible)) .desk-strip {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-strip {
+    transition: none;
+  }
+}
+
+/* ---------- people who want to join ---------- */
+
+.desk-people {
+  grid-area: people;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.desk-people,
+.desk-other section {
+  scroll-margin-top: calc(var(--header-height) + 20px);
+}
+
+/* Its foot is level with the foot of the page's title */
+.desk-people-head {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--title) * 1.05);
+}
+
+.desk-people-head h2 {
+  padding-bottom: calc(var(--title) * .06);
+  font-size: clamp(23px, min(1.84vw, calc(var(--screen) * .0385)), 46px);
+  letter-spacing: -.035em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.desk-list {
+  margin-top: var(--gap-y);
+  border-top: 1px solid var(--line);
+}
+
+.desk-list > li {
+  display: grid;
+  grid-template: 'face who view answer' minmax(48px, auto) / auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 clamp(12px, 1.1vw, 24px);
+  padding: 11.5px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text);
+  line-height: 1.4;
+}
+
+.desk-face {
+  display: grid;
+  grid-area: face;
+  grid-template: 100% / 100%;
+  flex: none;
+  place-items: center;
+  width: var(--face, clamp(44px, 2.87vw, 68px));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #31605B;
+  font-size: calc(var(--face, clamp(44px, 2.87vw, 68px)) * .39);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.desk-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.desk-who {
+  grid-area: who;
+  min-width: 0;
+}
+
+.desk-who h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.desk-who p {
+  color: var(--quiet);
+}
+
+.desk-view {
+  grid-area: view;
+  white-space: nowrap;
+}
+
+.desk-decision {
+  display: flex;
+  grid-area: answer;
+  align-items: center;
+  gap: clamp(12px, 1.2vw, 26px);
+}
+
+.desk-decision p {
+  color: #F4CB8E;
+}
+
+.desk-decision .site-button {
+  min-width: calc(var(--text) * 6);
+  min-height: calc(var(--text) * 2.67);
+  padding: 0 14px;
+  font-size: var(--text);
+}
+
+.desk-answer {
+  grid-area: answer;
+  min-width: 100px;
+  color: var(--quiet);
+  text-align: right;
+}
+
+.desk-answer[data-status='accepted'] {
+  color: #F4CB8E;
+}
+
+/* Too narrow for one line: View Application stands under the name */
+@container (max-width: 489px) {
+  .desk-list > li {
+    grid-template:
+      'face who answer' auto
+      'face view answer' auto
+      / auto minmax(0, 1fr) auto;
+  }
+
+  .desk-view {
+    justify-self: start;
+  }
+}
+
+.desk-none {
+  margin-top: var(--gap-y);
+  padding-top: calc(var(--screen) * .03);
+  border-top: 1px solid var(--line);
+  color: #D3D7D6;
+}
+
+.desk-none > p {
+  max-width: 400px;
+}
+
+.desk-none > * + * {
+  margin-top: 14px;
+}
+
+.desk .mine-more {
+  font-size: calc(var(--text) + 1px);
+}
+
+/* ---------- what they do on other people's films ---------- */
+
+.desk-other {
+  display: grid;
+  grid-area: other;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: start;
+  gap: 0 clamp(24px, 2.6vw, 64px);
+  margin-top: calc(var(--screen) * .034);
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: var(--text);
+  line-height: 1.42;
+}
+
+.desk-other section {
+  position: relative;
+}
+
+.desk-other section:only-child {
+  grid-column: 1 / -1;
+}
+
+.desk-other h2 {
+  font-size: calc(var(--text) + 1px);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.45;
+}
+
+/* Room for "See all" beside it */
+.desk-other section:has(.mine-more button) h2 {
+  padding-right: 5.5em;
+}
+
+.desk-other h2 + p {
+  margin-top: 8px;
+}
+
+.desk-other :is(h3, strong, .desk-links) {
+  color: #F0F1EF;
+}
+
+.desk-other strong {
+  font-weight: 500;
+}
+
+/* A number of rows instead of as many as fit, and "See all" beside the title */
+.desk-small {
+  --rows: 1;
+  flex: none;
+  overflow: visible;
+}
+
+.desk-small > [data-over] {
+  display: none;
+}
+
+.desk-other .mine-more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 0;
+  margin: 0;
+  font-size: var(--text);
+}
+
+.desk-small > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-top: 13px;
+}
+
+.desk-small .mine-poster {
+  width: clamp(60px, 3.9vw, 100px);
+  border-radius: 3px;
+}
+
+/* A name does not fit on a poster this small, and it stands beside it anyway */
+:is(.desk-small, .mine-application-for) .mine-poster--none span {
+  display: none;
+}
+
+.desk-small h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.desk-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.desk-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.desk-answers .site-button {
+  min-height: calc(var(--text) * 2.4);
+  padding: 0 12px;
+  font-size: var(--text);
+}
+
+/* ---------- grey stand-ins ---------- */
+
+.desk-people-head > .mine-waiting {
+  width: 60%;
+  height: 30px;
+}
+
+.desk-list .mine-waiting-line {
+  grid-column: 2;
+  height: 20px;
+  margin: 0;
+}
+
+/* ---------- one application, in a window ---------- */
+
+.mine-application .site-dialog-box {
+  display: flex;
+  flex-direction: column;
+  width: 600px;
+  padding: 32px 38px 36px;
+  overflow: hidden;
+  background: #151918;
+  box-shadow: 0 0 0 1px #2F3B39;
+}
+
+.mine-application-from {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  padding: 0 44px 24px 0;
+}
+
+.mine-application-from > div {
+  min-width: 0;
+}
+
+.mine-application-from h2 {
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.mine-application :is(.mine-application-from p, dt, dd span, .mine-application-none) {
+  color: #A9B0AF;
+}
+
+.mine-application-from p {
+  margin-top: 2px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.mine-application .desk-face {
+  --face: 56px;
+}
+
+/* A long message scrolls here, so the buttons below stay in sight */
+.mine-application-text {
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid #2F3B39;
+  scrollbar-color: #3A4443 transparent;
+}
+
+.mine-application-for {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 0;
+  border-bottom: 1px solid #2F3B39;
+}
+
+.mine-application-for .mine-poster {
+  flex: none;
+  width: 72px;
+  border-radius: 3px;
+}
+
+.mine-application-for dl {
+  min-width: 0;
+}
+
+.mine-application dt {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.mine-application dd {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mine-application dd span {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.mine-application dd + dt {
+  margin-top: 10px;
+}
+
+.mine-application a:not(.site-underlined):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+:is(.mine-application-message, .mine-application-none) {
+  margin-top: 20px;
+  line-height: 1.55;
+}
+
+.mine-application-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.mine-application-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 14px;
+  padding-bottom: 4px;
+}
+
+.mine-application-answer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.mine-application-answer p {
+  flex-basis: 100%;
+  color: #F4CB8E;
+}
+
+.mine-application-answer .site-button {
+  flex: 1;
+}
+
+/* ---------- tall screens: room for two of each below ---------- */
+
+@media (min-height: 900px) and (width >= 960px) and (aspect-ratio > 1/1) {
+  .desk[data-other] {
+    --other: 330px;
+  }
+
+  .desk-small {
+    --rows: 2;
+  }
+}
+
+/* ---------- smaller laptops: three posters beside each other ---------- */
+
+@media (960px <= width < 1200px) and (aspect-ratio > 1/1) {
+  .desk-shelf {
+    --c: 3;
+  }
+
+  [data-size='few'] .desk-shelf {
+    --c: 3;
+  }
+
+  [data-size='some'] .desk-start {
+    display: block;
+  }
+
+  .desk-shelf > .desk-new:nth-child(4n + 5) {
+    display: flex;
+  }
+
+  .desk-shelf > .desk-new:nth-child(3n + 4) {
+    display: none;
+  }
+}
+
+/* ---------- one column ---------- */
+
+@media (width < 960px), (aspect-ratio <= 1/1) {
+  .desk {
+    --title: clamp(38px, 5.4vw, 72px);
+    --name: clamp(17px, 2.1vw, 24px);
+    grid-template: 'films' auto 'people' auto 'other' 1fr / minmax(0, 1fr);
+  }
+
+  .desk-shelf {
+    --room: 9999px;
+  }
+
+  .desk-people {
+    margin-top: calc(var(--screen) * .03);
+    padding-top: calc(var(--screen) * .025);
+    border-top: 1px solid var(--line);
+  }
+
+  .desk-people-head {
+    min-height: 0;
+  }
+
+  .desk-people-head h2 {
+    font-size: clamp(25px, 3.6vw, 44px);
+  }
+
+  .desk-list {
+    --rows: 4;
+    flex: none;
+    margin-top: 14px;
+    overflow: visible;
+    font-size: 16px;
+  }
+
+  .desk-list > [data-over] {
+    display: none;
+  }
+
+  .desk-none {
+    margin-top: 0;
+    padding-top: 10px;
+    border: 0;
+  }
+
+  .desk .mine-more {
+    margin-top: 14px;
+  }
+
+  .desk-other .mine-more {
+    margin: 0;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (min-height: 1250px) {
+  .desk-list {
+    --rows: 5;
+  }
+}
+
+/* ---------- phones: the films in one row that slides sideways ---------- */
+
+@media (max-width: 640px) {
+  .desk {
+    --title: min(9.6vw, 40px);
+    --name: 17px;
+    padding: calc(var(--header-height) + 8px) var(--side) 34px;
+  }
+
+  .desk-long {
+    display: none;
+  }
+
+  .desk-start,
+  .desk .mine-more button {
+    padding: 8px 0;
+  }
+
+  [data-size='some'] .desk-start {
+    display: block;
+  }
+
+  .desk-shelf,
+  [data-size='few'] .desk-shelf {
+    --w: clamp(112px, 32vw, 170px);
+    display: flex;
+    justify-content: flex-start;
+    gap: 14px;
+    margin: 10px calc(var(--side) * -1) 0;
+    padding: 4px var(--side);
+    overflow-x: auto;
+    scroll-padding: 0 var(--side);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .desk-shelf > li {
+    flex: none;
+    width: var(--w);
+    scroll-snap-align: start;
+  }
+
+  .desk-shelf > .desk-new {
+    display: none;
+  }
+
+  [data-size='few'] .desk-shelf > .desk-new {
+    display: flex;
+  }
+
+  .desk-shelf h2 {
+    margin-top: 9px;
+    font-size: 16px;
+  }
+
+  .desk-people {
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+
+  .desk-list {
+    margin-top: 6px;
+    border: 0;
+  }
+
+  .desk-list > li {
+    gap: 0 12px;
+    padding: 8px 0;
+    font-size: 15px;
+  }
+
+  .desk-view {
+    padding: 4px 0;
+  }
+
+  .desk-who h3 {
+    margin-bottom: -2px;
+  }
+
+  .desk-decision button {
+    min-height: 44px;
+  }
+
+  .desk-decision .site-button {
+    min-width: 86px;
+    padding: 0 10px;
+  }
+
+  .desk-other {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    margin-top: 24px;
+    padding-top: 20px;
+  }
+
+  .desk-small {
+    --rows: 2;
+  }
+
+  .desk-links > * {
+    padding: 6px 0;
+  }
+
+  .desk-answers .site-button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  /* the application takes the whole screen */
+  .mine-application .site-dialog-box {
+    width: 100%;
+    height: 100%;
+    padding: 24px 20px 20px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mine-application-from {
+    padding-bottom: 20px;
+  }
+
+  .mine-application-from h2 {
+    font-size: 25px;
+  }
+
+  .mine-application-text {
+    flex: 1;
+  }
+
+  .mine-application-links > * {
+    padding: 8px 0;
+  }
+
+  .mine-application-answer {
+    margin-top: 14px;
+  }
+}
+
+/* Very narrow phones: the answer gets a line of its own */
+@container (max-width: 305px) {
+  .desk-list > li {
+    grid-template: 'face who' auto 'face view' auto 'face answer' auto / auto minmax(0, 1fr);
+  }
+
+  .desk-answer {
+    text-align: left;
+  }
+}
+
+/* ---------- phones held sideways, and very low windows ---------- */
+
+@media (max-height: 480px) {
+  .desk-list {
+    --rows: 3;
+  }
+
+  .mine-application .site-dialog-box {
+    display: block;
+    overflow: auto;
+  }
+
+  .mine-application-text {
+    overflow: visible;
+  }
+}
