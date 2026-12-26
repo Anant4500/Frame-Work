@@ -1,6 +1,6 @@
 import { shortRole } from '../../home/cardText'
 import { positionsText, roleRows } from './creatorPage'
-import { ManageBlank } from './ManageBlank'
+import { ManageBlank } from '../ManageBlank'
 
 /**
  * Every role with how many of its places are filled

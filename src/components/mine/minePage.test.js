@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  applicationsByAnswer, filmStage, formatDay, joinedFilms, openApplications, toFilms, toOwnApplication, waitingTitle, withRepeats,
+  applicationsByAnswer, formatDay, joinedFilms, openApplications, toFilms, toOwnApplication, waitingTitle, withRepeats,
 } from './minePage.js'
 
 const role = (id, name, needed, filled) => ({ id, role: name, positions_needed: needed, positions_filled: filled })
@@ -88,11 +88,6 @@ test('applications still waiting come before the answered ones', () => {
     own(5, 5, 'Actor', 'WITHDRAWN', 22),
   ])
   assert.deepEqual(list.map((a) => a.id), [4, 2, 5, 1])
-})
-
-test('what a film is doing now', () => {
-  const stages = ['OPEN', 'IN_PRODUCTION', 'COMPLETED', 'CLOSED'].map((status) => filmStage(toFilms([project(1, status, [])], [])[0]))
-  assert.deepEqual(stages, ['Still recruiting', 'In production', 'Completed', 'Closed'])
 })
 
 test('days are short, and have a year only when it is another one', () => {

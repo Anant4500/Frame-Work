@@ -4,15 +4,15 @@ import { useLeaveGuard } from '../../../hooks/useLeaveGuard'
 import { useScriptReader } from '../../../hooks/useScriptReader'
 import { openWhenReady } from '../../../utils/openWhenReady'
 import { createResumeLink } from '../../../utils/resumeLink'
+import { TeamRoom } from '../../chat/TeamRoom'
 import { shortRole, upperFirst } from '../../home/cardText'
 import { PdfReader } from '../../site/PdfReader'
 import SiteFooter from '../../site/SiteFooter'
-import { TabList } from '../../site/TabList'
 import { useNote } from '../../site/useNote'
+import { ProjectFrame } from '../ProjectFrame'
 import { formatProjectStatus } from '../projectRoleUtils'
 import { AcceptDialog } from './AcceptDialog'
 import { Applications } from './Applications'
-import { ChatRoom } from './ChatRoom'
 import { afterDecision, rivalsFor, statusText, tabFrom, TABS } from './creatorPage'
 import { decideApplication } from './creatorRequests'
 import { EditProject } from './EditProject'
@@ -20,8 +20,6 @@ import { Overview } from './Overview'
 import { QuestionDialog } from './QuestionDialog'
 import { Roles } from './Roles'
 import { StatusDialog } from './StatusDialog'
-import '../../../pages/TeamChatPage.css' // before this page's own styles, which make the chat smaller
-import './CreatorProject.css'
 
 const FIRST_FILTER = { status: 'pending', role: '' }
 const NO_FILTER = { status: 'all', role: '' }
@@ -162,66 +160,58 @@ export default function CreatorProject({ data }) {
 
   return (
     <>
-      <main className="manage" data-tab={tab}>
-        <div className="manage-trail">
-          <nav aria-label="Breadcrumb">
-            <ol>
-              <li><Link to="/my-projects">My Projects</Link></li>
-              <li aria-current="page"><h1 title={project.title}>{project.title}</h1></li>
-            </ol>
-          </nav>
-          <button type="button" className="manage-state" data-status={project.status} aria-label={`${project.status}. Change Status`} onClick={() => setChoosingStatus(true)}>
-            <span>{project.status}<span className="manage-long">{statusText(project).slice(project.status.length)}</span></span>
-            <span className="manage-long">Change Status</span>
-          </button>
-        </div>
-
-        <div className="manage-work">
-          <TabList
-            name="manage"
-            label="Manage this project"
-            className="manage-menu"
-            vertical
-            tabs={TABS}
-            chosen={tab}
-            onChoose={openTab}
-            renderTab={({ name }) => name}
-          />
-          <div className="manage-panel" id="manage-panel" role="tabpanel" aria-labelledby={`manage-tab-${tab}`}>
-            {tab === 'overview' && <Overview project={project} hasLink={Boolean(scriptLink?.url)} reader={reader} onEdit={edit} />}
-            {tab === 'roles' && (
-              <div className="manage-both">
-                <Roles project={project} failed={applicationsError} onManage={() => edit('roles')} onReview={reviewRole} />
-                <Applications
-                  project={project}
-                  failed={applicationsError}
-                  loading={loading}
-                  filter={filter}
-                  deciding={deciding}
-                  onFilter={setFilter}
-                  onShowAll={showAll}
-                  onAccept={accept}
-                  onReject={(application) => decide(application, 'reject')}
-                  onResume={openResume}
-                  onRetry={retry}
-                />
-              </div>
-            )}
-            {tab === 'chat' && <ChatRoom projectId={project.id} userId={project.creator_id} />}
-            {tab === 'edit' && (
-              <EditProject
-                project={project}
-                start={editStart}
-                onUnsaved={setUnsaved}
-                onSaved={handleSaved}
-                onPartlySaved={() => reload({ quiet: true })}
-                onDeleted={() => navigate('/my-projects', { replace: true, state: { note: 'Project deleted.' } })}
-                onCancel={closeEdit}
-              />
-            )}
+      <ProjectFrame
+        label="Manage this project"
+        tabs={TABS}
+        tab={tab}
+        onChoose={openTab}
+        top={
+          <>
+            <nav aria-label="Breadcrumb">
+              <ol>
+                <li><Link to="/my-projects">My Projects</Link></li>
+                <li aria-current="page"><h1 title={project.title}>{project.title}</h1></li>
+              </ol>
+            </nav>
+            <button type="button" className="manage-state" data-status={project.status} aria-label={`${project.status}. Change Status`} onClick={() => setChoosingStatus(true)}>
+              <span>{project.status}<span className="manage-long">{statusText(project).slice(project.status.length)}</span></span>
+              <span className="manage-long">Change Status</span>
+            </button>
+          </>
+        }
+      >
+        {tab === 'overview' && <Overview project={project} hasLink={Boolean(scriptLink?.url)} reader={reader} onEdit={edit} />}
+        {tab === 'roles' && (
+          <div className="manage-both">
+            <Roles project={project} failed={applicationsError} onManage={() => edit('roles')} onReview={reviewRole} />
+            <Applications
+              project={project}
+              failed={applicationsError}
+              loading={loading}
+              filter={filter}
+              deciding={deciding}
+              onFilter={setFilter}
+              onShowAll={showAll}
+              onAccept={accept}
+              onReject={(application) => decide(application, 'reject')}
+              onResume={openResume}
+              onRetry={retry}
+            />
           </div>
-        </div>
-      </main>
+        )}
+        {tab === 'chat' && <TeamRoom projectId={project.id} userId={project.creator_id} />}
+        {tab === 'edit' && (
+          <EditProject
+            project={project}
+            start={editStart}
+            onUnsaved={setUnsaved}
+            onSaved={handleSaved}
+            onPartlySaved={() => reload({ quiet: true })}
+            onDeleted={() => navigate('/my-projects', { replace: true, state: { note: 'Project deleted.' } })}
+            onCancel={closeEdit}
+          />
+        )}
+      </ProjectFrame>
       {tab !== 'chat' && <SiteFooter to="/my-projects" label="My Projects" />}
 
       {asking && (
@@ -255,18 +245,5 @@ export default function CreatorProject({ data }) {
 
       <div className="site-note" role="status">{note && <p>{note}</p>}</div>
     </>
-  )
-}
-
-/** Grey stand-ins in the same places, while the project loads */
-export function CreatorProjectWaiting() {
-  return (
-    <main className="manage" role="status" aria-label="Loading your project">
-      <div className="manage-trail" aria-hidden="true"><span className="mine-waiting" /></div>
-      <div className="manage-work" aria-hidden="true">
-        <div className="manage-menu" />
-        <div className="manage-panel"><div className="manage-waiting"><span className="mine-waiting" /><span className="mine-waiting" /><span className="mine-waiting" /></div></div>
-      </div>
-    </main>
   )
 }

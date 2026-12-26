@@ -70,6 +70,14 @@ export default function VisitorProject({ data, user }) {
     }
   }, [finishedRole])
 
+  // The team comes here for the open roles, and others with a link to the chat, which they may not read
+  useEffect(() => {
+    if (/[?&]view=film/.test(location.search)) goTo('roles')
+    else if (/[?&]tab=chat/.test(location.search)) say('Only the project’s team can read its chat.')
+    // Only on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const goToLogin = () => {
     navigate('/login', { state: { from: `${location.pathname}${location.search}${location.hash}` } })
   }
@@ -126,7 +134,7 @@ export default function VisitorProject({ data, user }) {
       <main>
         <ProjectHero project={project}>
           {onTeam ? (
-            <Link to={`/project/${project.id}/team-chat`} className="site-button">Team Chat</Link>
+            <Link to={`/project/${project.id}?tab=chat`} className="site-button">Team Chat</Link>
           ) : (
             <button type="button" className="site-button" onClick={() => goTo('roles')}>
               {hasOpenRoles(project, applicationsError) ? 'See Open Roles' : 'See Roles'}

@@ -1,12 +1,6 @@
 export const CHAT_PAGE_SIZE = 50
 export const CHAT_MESSAGE_SELECT = 'id, project_id, sender_id, body, created_at, sender:profiles!sender_id(name, profile_photo_url)'
 
-// Keep bigint route IDs as decimal strings; Number can silently round them.
-export function parseChatProjectId(value) {
-  if (!/^[1-9]\d*$/.test(value || '')) return null
-  return BigInt(value) <= 9223372036854775807n ? value : null
-}
-
 function timestampKey(value) {
   // Preserve Postgres microseconds, which Date alone truncates to milliseconds.
   const fraction = /\.(\d+)/.exec(value)?.[1] || ''

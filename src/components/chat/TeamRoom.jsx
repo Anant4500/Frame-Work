@@ -1,18 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { faceColour, findPeople, rolesText } from '../../chat/chatPage'
-import { Conversation } from '../../chat/Conversation'
-import { useTeamChat } from '../../chat/useTeamChat'
-import { WriteBox } from '../../chat/WriteBox'
-import { upperFirst } from '../../home/cardText'
-import { PhotoOrInitial } from '../../site/PhotoOrInitial'
-import { ManageBlank, ManageWaiting } from './ManageBlank'
+import { faceColour, findPeople, rolesText } from './chatPage'
+import { Conversation } from './Conversation'
+import { useTeamChat } from './useTeamChat'
+import { WriteBox } from './WriteBox'
+import { upperFirst } from '../home/cardText'
+import { PhotoOrInitial } from '../site/PhotoOrInitial'
+import { ManageBlank, ManageWaiting } from '../project/ManageBlank'
 
 /** From how many people on there is a field to find one of them */
 const MANY_PEOPLE = 9
 
 /** The chat of the film's team, with everybody on it beside the conversation. Use it with a key for the film. */
-export function ChatRoom({ projectId, userId }) {
+export function TeamRoom({ projectId, userId }) {
   const chat = useTeamChat(projectId, userId)
   const { status, members } = chat
 

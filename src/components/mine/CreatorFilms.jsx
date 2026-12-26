@@ -2,9 +2,8 @@ import { useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useAsyncList } from '../../hooks/useAsyncList'
 import { SiteStill } from '../site/SiteStill'
-import { AppliedRoles } from './AppliedRoles'
+import { Board } from './Board'
 import { FilmShelf, FilmShelfWaiting } from './FilmShelf'
-import { JoinedFilms } from './JoinedFilms'
 import { joinedFilms, openApplications } from './minePage'
 import { fetchFilms, fetchOwnApplications } from './myRequests'
 import { OtherFilms, OtherFilmsFailed } from './OtherFilms'
@@ -45,8 +44,7 @@ export function CreatorFilms({ userId, say }) {
         >
           <Link to="/create-project" className="site-button">Create Your First Project</Link>
         </SiteStill>
-        {joined.length > 0 && <JoinedFilms films={joined} />}
-        {applied.length > 0 && <AppliedRoles applications={applied} list={own} say={say} />}
+        {own.items.length > 0 && <div className="manage-page board-alone"><Board list={own} say={say} /></div>}
       </>
     )
   }

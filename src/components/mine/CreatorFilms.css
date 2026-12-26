@@ -106,7 +106,7 @@
   display: none;
 }
 
-.desk-shelf h2 {
+.desk-shelf :is(h2, h3) {
   order: 1;
   display: -webkit-box;
   overflow: hidden;
@@ -120,17 +120,17 @@
 }
 
 /* The whole card leads to the film */
-.desk-shelf h2 a::after {
+.desk-shelf :is(h2, h3) a::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.desk-shelf h2 a:focus-visible {
+.desk-shelf :is(h2, h3) a:focus-visible {
   outline: none;
 }
 
-.desk-shelf li:has(h2 a:focus-visible) :is(.desk-poster, .desk-frame) {
+.desk-shelf li:has(:is(h2, h3) a:focus-visible) :is(.desk-poster, .desk-frame) {
   outline: 2px solid #E5AE63;
   outline-offset: 3px;
 }
@@ -551,7 +551,7 @@
     display: flex;
   }
 
-  .desk-shelf h2 {
+  .desk-shelf :is(h2, h3) {
     margin-top: 9px;
     font-size: 16px;
   }

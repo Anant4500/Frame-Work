@@ -33,7 +33,7 @@ function MyProjectsPage() {
   if (!user) return null
 
   return (
-    <div className="site mine-page">
+    <div className={isCreator ? 'site mine-page' : 'site mine-page manage-page'}>
       <SiteHeader />
       <main>
         {isCreator ? <CreatorFilms key={user.id} userId={user.id} say={say} /> : <Dashboard key={user.id} userId={user.id} say={say} />}
