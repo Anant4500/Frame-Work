@@ -7,8 +7,8 @@ import { AcceptDialog } from '../project/creator/AcceptDialog'
 import { afterDecision, isRoleFull, rivalsFor } from '../project/creator/creatorPage'
 import { decideApplication } from '../project/creator/creatorRequests'
 import { PhotoOrInitial } from '../site/PhotoOrInitial'
-import { MessageDialog } from './MessageDialog'
-import { ANSWERS, applicationsByAnswer, formatDay, waitingTitle } from './minePage'
+import { ApplicationDialog } from './ApplicationDialog'
+import { ANSWERS, applicationsByAnswer, formatDay, waitingTitle, withRepeats } from './minePage'
 import { ShortList } from './ShortList'
 
 /**
@@ -19,7 +19,7 @@ export function People({ list, say }) {
   const { items: films, setItems: setFilms, reload } = list
   const { waiting, past } = useMemo(() => applicationsByAnswer(films), [films])
   const [showsPast, setShowsPast] = useState(false)
-  const [reading, setReading] = useState(null) // { film, application } whose message is open
+  const [viewing, setViewing] = useState(null) // { film, application } that is open in a window
   const [asking, setAsking] = useState(null) // the same, with `rivals`, when it would take the last place of its role
   const [deciding, setDeciding] = useState(null) // { id, decision } while an application is being accepted or rejected
   const [changes, setChanges] = useState(0)
@@ -27,7 +27,7 @@ export function People({ list, say }) {
   const titleRef = useRef(null)
   const failed = films.some((film) => !film.applicants)
   const shown = useMemo(
-    () => (showsPast ? past : waiting).map((entry) => ({ ...entry, id: entry.application.id })),
+    () => withRepeats(showsPast ? past : waiting).map((entry) => ({ ...entry, id: entry.application.id })),
     [showsPast, past, waiting],
   )
 
@@ -42,7 +42,8 @@ export function People({ list, say }) {
     const result = await decideApplication(application.id, decision)
     setAsking(null)
     if (result.ok) {
-      say(decision === 'accept' ? 'Applicant accepted!' : 'Application rejected.')
+      const name = upperFirst(application.name)
+      say(decision === 'accept' ? `${name} is now your ${shortRole(application.role)}.` : `You turned down ${name}.`)
       setFilms((prev) => prev.map((f) => (f.id === film.id && f.applicants ? afterDecision(f, application, decision) : f)))
     } else {
       say(result.message)
@@ -85,70 +86,64 @@ export function People({ list, say }) {
     </button>
   )
 
+  const closeAnd = (act) => (entry) => {
+    setViewing(null)
+    act(entry)
+  }
+
   return (
-    <section className="mine-people" data-empty={failed || shown.length === 0 || undefined} aria-labelledby="people-title">
-      <h2 id="people-title" className="mine-heading" tabIndex={-1} ref={titleRef}>
-        {failed ? 'We couldn’t load your applications' : showsPast ? 'Past applications' : waitingTitle(waiting, films.length)}
-      </h2>
+    <section className="desk-people" aria-labelledby="people-title">
+      <div className="desk-people-head">
+        <h2 id="people-title" tabIndex={-1} ref={titleRef}>
+          {failed ? 'We couldn’t load your applications' : showsPast ? 'Past applications' : waitingTitle(waiting, films.length)}
+        </h2>
+      </div>
       {failed ? (
-        <>
-          <p className="mine-none">Check your internet connection and try again.</p>
+        <div className="desk-none">
+          <p>Check your internet connection and try again.</p>
           <button type="button" className="site-button site-button--line" aria-disabled={retrying} onClick={retry}>
             {retrying ? 'Trying…' : 'Try Again'}
           </button>
-        </>
+        </div>
       ) : shown.length === 0 ? (
-        <>
-          <p className="mine-none">When someone wants to join one of your films, you’ll see them here.</p>
-          <p className="mine-links">{otherList}</p>
-        </>
+        <div className="desk-none">
+          <p>When someone wants to join one of your films, you’ll see them here.</p>
+          {otherList && <p>{otherList}</p>}
+        </div>
       ) : (
         <ShortList
           key={showsPast ? 'past' : 'waiting'}
-          className="mine-applicants"
+          className="desk-list"
           items={shown}
           seeAll={`See all ${shown.length}`}
-          renderItem={(entry) => (
-            <Person entry={entry} deciding={deciding} onRead={setReading} onResume={openResume} onAccept={accept} onReject={reject} />
-          )}
+          renderItem={(entry) => <Person entry={entry} deciding={deciding} onView={setViewing} onAccept={accept} onReject={reject} />}
         >
           {otherList}
         </ShortList>
       )}
 
-      {reading && (
-        <MessageDialog
-          title={upperFirst(reading.application.name)}
-          from={[
-            `${reading.application.role}, ${reading.film.title}`,
-            whereAndWhen(reading.application, 'long'),
-          ]}
-          message={reading.application.message}
+      {viewing && (
+        <ApplicationDialog
+          title={upperFirst(viewing.application.name)}
+          face={<Face application={viewing.application} />}
+          facts={whereAndWhen(viewing.application)}
+          film={viewing.film}
+          role={viewing.application.role}
+          message={viewing.application.message}
           links={
             <>
-              {reading.application.resumeUrl && (
-                <button type="button" className="site-underlined" onClick={() => openResume(reading)}>Open resume</button>
+              {viewing.application.resumeUrl && (
+                <button type="button" className="site-underlined" onClick={() => openResume(viewing)}>Open Resume</button>
               )}
-              <Link to={`/profile/${reading.application.applicant_id}`} className="site-underlined">See profile</Link>
+              <Link to={`/profile/${viewing.application.applicant_id}`} className="site-underlined">See Profile</Link>
             </>
           }
-          onClose={() => setReading(null)}
+          onClose={() => setViewing(null)}
         >
-          {reading.application.status === 'pending' && (
-            <Decision
-              entry={reading}
-              deciding={deciding}
-              onReject={(entry) => {
-                setReading(null)
-                reject(entry)
-              }}
-              onAccept={(entry) => {
-                setReading(null)
-                accept(entry)
-              }}
-            />
+          {viewing.application.status === 'pending' && (
+            <Decision large entry={viewing} deciding={deciding} onReject={closeAnd(reject)} onAccept={closeAnd(accept)} />
           )}
-        </MessageDialog>
+        </ApplicationDialog>
       )}
       {asking && (
         <AcceptDialog
@@ -164,57 +159,52 @@ export function People({ list, say }) {
   )
 }
 
-/** "Pune, 20 Dec", or "Pune, applied 20 December" */
-function whereAndWhen({ location, created_at: date }, length = 'short') {
-  const day = formatDay(date, length)
-  return [upperFirst(location), length === 'long' && day ? `applied ${day}` : day].filter(Boolean).join(', ')
+/** "Pune, applied 20 December" */
+function whereAndWhen({ location, created_at: date }) {
+  const day = formatDay(date, 'long')
+  return upperFirst([upperFirst(location), day && `applied ${day}`].filter(Boolean).join(', '))
 }
 
-function Person({ entry, deciding, onRead, onResume, onAccept, onReject }) {
-  const { film, application } = entry
+function Face({ application }) {
+  return <span className="desk-face" aria-hidden="true"><PhotoOrInitial src={application.avatar} name={application.name} /></span>
+}
+
+function Person({ entry, deciding, onView, onAccept, onReject }) {
+  const { application, repeated } = entry
   const name = upperFirst(application.name)
   return (
     <>
-      <span className="mine-face" aria-hidden="true"><PhotoOrInitial src={application.avatar} name={application.name} /></span>
-      <div className="mine-who">
+      <Face application={application} />
+      <div className="desk-who">
         <h3><Link to={`/profile/${application.applicant_id}`}>{name}</Link></h3>
-        <p>{shortRole(application.role)}, <Link to={`/project/${film.id}`}>{film.title}</Link></p>
-        <p className="mine-links">
-          {application.message && (
-            <button type="button" className="site-underlined" aria-label={`Read Message from ${name}`} onClick={() => onRead(entry)}>
-              Read Message
-            </button>
-          )}
-          {application.resumeUrl && (
-            <button type="button" className="site-underlined" aria-label={`Resume of ${name}`} onClick={() => onResume(entry)}>
-              Resume
-            </button>
-          )}
-          <span className="mine-dim">{whereAndWhen(application)}</span>
-        </p>
+        {/* Somebody who applied more than once has more than one row: only the role tells them apart */}
+        {repeated && <p>{shortRole(application.role)}</p>}
       </div>
-      <p className="mine-pitch">{application.message}</p>
+      <button type="button" className="site-underlined desk-view" aria-label={`View Application of ${name}`} onClick={() => onView(entry)}>
+        View Application
+      </button>
       {application.status === 'pending' ? (
         <Decision entry={entry} deciding={deciding} onAccept={onAccept} onReject={onReject} />
       ) : (
-        <p className="mine-answer" data-status={application.status}>{ANSWERS[application.status] || upperFirst(application.status)}</p>
+        <p className="desk-answer" data-status={application.status}>{ANSWERS[application.status] || upperFirst(application.status)}</p>
       )}
     </>
   )
 }
 
-function Decision({ entry, deciding, onAccept, onReject }) {
+/** @param large - in the window, where both are buttons of the same size */
+function Decision({ entry, large, deciding, onAccept, onReject }) {
   const { film, application } = entry
-  const name = upperFirst(application.name)
+  const who = `${upperFirst(application.name)} as ${shortRole(application.role)}`
   const isFull = isRoleFull(film, application)
   const current = deciding?.id === application.id ? deciding.decision : null
   return (
-    <div className="mine-decision">
-      {isFull && <p className="mine-full">This role is already filled</p>}
+    <div className={large ? 'mine-application-answer' : 'desk-decision'}>
+      {isFull && <p>{large ? 'This role is already filled' : 'Role filled'}</p>}
       <button
         type="button"
-        className="site-button site-button--line"
-        aria-label={`Reject ${name}`}
+        className={large ? 'site-button site-button--line' : 'site-underlined'}
+        aria-label={`Reject ${who}`}
         aria-disabled={Boolean(deciding)}
         onClick={() => onReject(entry)}
       >
@@ -224,7 +214,7 @@ function Decision({ entry, deciding, onAccept, onReject }) {
         <button
           type="button"
           className="site-button"
-          aria-label={`Accept ${name}`}
+          aria-label={`Accept ${who}`}
           aria-disabled={Boolean(deciding)}
           onClick={() => onAccept(entry)}
         >

@@ -1,6 +1,5 @@
 // What My Projects and the Dashboard say, kept apart from how it looks. No React here, so it can be tested alone.
 import { shortRole, upperFirst } from '../home/cardText.js'
-import { positions } from '../project/creator/creatorPage.js'
 import { isRecruiting } from '../project/projectPage.js'
 import { formatProjectStatus } from '../project/projectRoleUtils.js'
 import { toApplicant } from '../project/toApplicant.js'
@@ -31,21 +30,6 @@ const countPeople = (applications) => new Set(applications.map((a) => a.applican
 
 const wantToJoin = (count) => (count === 1 ? '1 person wants to join' : `${count} people want to join`)
 
-/**
- * The two lines under a film's name: `status` and `filled` make the first one, `note` is the second.
- * `hot` asks for the creator's attention.
- */
-export function filmLines(film) {
-  const { needed, filled } = positions(film)
-  const waiting = countPeople((film.applicants || []).filter((a) => a.status === 'pending'))
-  const lines = { status: sentence(film.status), filled: needed ? `${filled} of ${needed} filled` : '', note: '', hot: waiting > 0 }
-  if (waiting > 0) lines.note = wantToJoin(waiting)
-  else if (needed === 0) lines.note = 'No roles added yet'
-  else if (filled >= needed) lines.note = 'Team complete'
-  else if (film.applicants) lines.note = isRecruiting(film) ? 'No new applications' : 'Applications closed'
-  return lines
-}
-
 /** Everyone who applied to any of the films, newest first: those still waiting for an answer, and the others */
 export function applicationsByAnswer(films) {
   const all = films.flatMap((film) => (film.applicants || []).map((application) => ({ film, application })))
@@ -54,6 +38,13 @@ export function applicationsByAnswer(films) {
     waiting: all.filter(({ application }) => application.status === 'pending'),
     past: all.filter(({ application }) => application.status !== 'pending'),
   }
+}
+
+/** Marks the entries of a person who is in the list more than once, because then the name alone doesn't say which is which */
+export function withRepeats(entries) {
+  const counts = new Map()
+  for (const { application: { applicant_id: person } } of entries) counts.set(person, (counts.get(person) || 0) + 1)
+  return entries.map((entry) => ({ ...entry, repeated: counts.get(entry.application.applicant_id) > 1 }))
 }
 
 export function waitingTitle(waiting, filmCount) {

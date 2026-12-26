@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  applicationsByAnswer, filmLines, filmStage, formatDay, joinedFilms, openApplications, toFilms, toOwnApplication, waitingTitle,
+  applicationsByAnswer, filmStage, formatDay, joinedFilms, openApplications, toFilms, toOwnApplication, waitingTitle, withRepeats,
 } from './minePage.js'
 
 const role = (id, name, needed, filled) => ({ id, role: name, positions_needed: needed, positions_filled: filled })
@@ -31,23 +31,6 @@ test('each film gets its own applications', () => {
 test('applications that could not be loaded are not the same as none', () => {
   const [film] = toFilms([project(1, 'OPEN', [role(1, 'Editor', 2, 1)])], null)
   assert.equal(film.applicants, null)
-  assert.deepEqual(filmLines(film), { status: 'Open', filled: '1 of 2 filled', note: '', hot: false })
-})
-
-test('the lines under a film say what matters most', () => {
-  const lines = (status, roles, applications = []) => filmLines(toFilms([project(1, status, roles)], applications)[0])
-  const halfFull = [role(1, 'Editor', 2, 1), role(2, 'Actor', 1, 0)]
-
-  assert.deepEqual(lines('OPEN', halfFull), { status: 'Open', filled: '1 of 3 filled', note: 'No new applications', hot: false })
-  assert.equal(lines('OPEN', []).note, 'No roles added yet')
-  assert.equal(lines('OPEN', []).filled, '')
-  assert.equal(lines('IN_PRODUCTION', [role(1, 'Editor', 1, 1)]).note, 'Team complete')
-  assert.equal(lines('IN_PRODUCTION', [role(1, 'Editor', 1, 1)]).status, 'In production')
-  assert.equal(lines('CLOSED', halfFull).note, 'Applications closed')
-
-  const waiting = [application(10, 1, 'meera', 'PENDING', 10), application(11, 1, 'meera', 'PENDING', 11), application(12, 1, 'dev', 'REJECTED', 12)]
-  assert.deepEqual([lines('OPEN', halfFull, waiting).note, lines('OPEN', halfFull, waiting).hot], ['1 person wants to join', true])
-  assert.equal(lines('OPEN', halfFull, [...waiting, application(13, 1, 'kabir', 'PENDING', 13)]).note, '2 people want to join')
 })
 
 test('people of all films are put together, newest first', () => {
@@ -62,6 +45,15 @@ test('people of all films are put together, newest first', () => {
   assert.equal(waitingTitle(waiting.slice(1), 1), '1 person wants to join your film')
   assert.equal(waitingTitle([], 2), 'No new applications')
   assert.deepEqual(applicationsByAnswer(toFilms([project(1, 'OPEN', [])], null)), { waiting: [], past: [] })
+})
+
+test('somebody who applied twice is marked, so that the rows can be told apart', () => {
+  const films = toFilms(
+    [project(1, 'OPEN', []), project(2, 'OPEN', [])],
+    [application(10, 1, 'meera', 'PENDING', 10), application(11, 2, 'kabir', 'PENDING', 12), application(12, 2, 'meera', 'PENDING', 11)],
+  )
+  assert.deepEqual(withRepeats(applicationsByAnswer(films).waiting).map((entry) => [entry.application.id, entry.repeated]), [[11, false], [12, true], [10, true]])
+  assert.deepEqual(withRepeats([]), [])
 })
 
 test('your own application survives a removed role, film or creator', () => {

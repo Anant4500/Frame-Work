@@ -1,6 +1,7 @@
 /*
- * Posters, and shelves of them: on My Projects, the Dashboard and your profile. The page sets --screen, the height
- * of the window. A public profile uses the posters and the words under them on a shelf of its own (person-shelf).
+ * Posters on every page of somebody's films, and the shelf of them on your profile. The page sets --screen, the height
+ * of the window. A public profile uses the posters and the words under them on a shelf of its own (person-shelf),
+ * and so does My Projects (CreatorFilms.css).
  */
 
 /* ---------- posters ---------- */
@@ -98,15 +99,6 @@
   white-space: nowrap;
 }
 
-/* Beside the title only when the empty frame is not on the first screen */
-.mine-start {
-  display: none;
-}
-
-.mine-films:is([data-places='5'], [data-places='6'], [data-places='7']) .mine-start {
-  display: inline-flex;
-}
-
 .mine-shelf {
   position: relative;
   container-type: inline-size;
@@ -189,18 +181,9 @@
   line-height: 24px;
 }
 
-.mine-film-status[data-hot='true'],
-.mine-film-note a {
+.mine-film-status[data-hot='true'] {
   color: #F4CB8E;
   font-weight: 500;
-}
-
-.mine-shelf .mine-links {
-  margin-top: 4px;
-}
-
-.mine-shelf .mine-links a {
-  padding: 3px 0;
 }
 
 .mine-frame {
@@ -264,10 +247,6 @@
     --c: 3;
   }
 
-  .mine-films[data-places='4'] .mine-start {
-    display: inline-flex;
-  }
-
   .mine-shelf > li:nth-child(n + 4) {
     padding-top: max(0px, calc((var(--screen) - var(--poster) - var(--words)) * .5));
   }
@@ -303,10 +282,6 @@
     --c: 3;
   }
 
-  .mine-films:is([data-places='5'], [data-places='6']) .mine-start {
-    display: none;
-  }
-
   .mine-shelf > li:nth-child(n + 5) {
     padding-top: max(0px, calc(var(--free) * .4));
   }
@@ -321,18 +296,6 @@
 
   .mine-shelf > li:nth-child(6n + 7) {
     scroll-snap-align: start;
-  }
-}
-
-/* ---------- narrow windows ---------- */
-
-@media (max-width: 760px) {
-  .mine-film-status .mine-long {
-    display: none;
-  }
-
-  .mine-film-status .mine-short {
-    display: inline;
   }
 }
 
@@ -356,12 +319,6 @@
 
   .mine-films:is([data-places='5'], [data-places='6'], [data-places='7']) :is(h1, h2) {
     font-size: min(9.6vw, 42px);
-  }
-
-  .mine-films .mine-start {
-    min-height: 44px;
-    padding: 0 10px;
-    font-size: 16px;
   }
 
   .mine-shelf {
@@ -403,10 +360,6 @@
   .mine-film-note {
     min-height: 22px;
     line-height: 22px;
-  }
-
-  .mine-shelf .mine-links a {
-    padding: 8px 0;
   }
 }
 
